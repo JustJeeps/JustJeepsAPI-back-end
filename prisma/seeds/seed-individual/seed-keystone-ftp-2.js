@@ -9,6 +9,7 @@ const { ensureStagingTable, insertBatch, queryStaging, closePool } = require("..
 const { diffApply } = require("../../../lib/ingest/diffApply");
 const { streamCsvBatched } = require("../../../lib/ingest/streamCsv");
 const { withRetry } = require("../../../lib/ingest/withRetry");
+const { buildKeystoneCodeIndex, matchSku } = require("../../../lib/ingest/keystoneMatch");
 
 // ---- CONFIG ----
 const VENDOR_ID = 1; // Keystone
@@ -46,31 +47,8 @@ function getField(row, ...names) {
   return undefined;
 }
 
-// Revolution Gear: Keystone uses RGAEV..., some products were generated as RGAREV...
-function getEquivalentKeystoneCodes(code) {
-  const out = [code];
-  if (/^RGAEV/i.test(code)) {
-    out.push(`RGAR${code.slice(3)}`);
-  } else if (/^RGAREV/i.test(code)) {
-    out.push(`RGA${code.slice(4)}`);
-  }
-  return out;
-}
-
-// On a keystone_code collision, prefer the SKU that does NOT end with "-"
-function preferSku(currentSku, candidateSku) {
-  if (!currentSku) return candidateSku;
-  const curEndsWithDash = currentSku.endsWith("-");
-  const candEndsWithDash = candidateSku.endsWith("-");
-  if (curEndsWithDash && !candEndsWithDash) return candidateSku;
-  return currentSku;
-}
-
 async function loadProductsByKeystoneCodes() {
   console.log("🔎 Loading all Products by non-null keystone_code...");
-  const codeToSku = new Map();
-  let collisionsResolved = 0;
-
   const products = await withRetry(
     () =>
       prisma.product.findMany({
@@ -80,38 +58,10 @@ async function loadProductsByKeystoneCodes() {
     "product.findMany(all keystone_code)"
   );
 
-  for (const p of products) {
-    const code = p.keystone_code;
-    if (!code) continue;
-    const current = codeToSku.get(code);
-    const chosen = preferSku(current, p.sku);
-    if (current && chosen !== current) collisionsResolved++;
-    codeToSku.set(code, chosen);
-  }
-
+  // Keys are uppercased: the FTP VCPNs are uppercase, product codes may not be.
+  const { codeToSku, collisionsResolved } = buildKeystoneCodeIndex(products);
   console.log(`ℹ️ Loaded ${codeToSku.size.toLocaleString()} unique keystone_code mappings (${collisionsResolved} collisions resolved).`);
   return codeToSku;
-}
-
-// Matches a feed row to a Product: VCPN equivalents and, if that fails, the
-// equivalents of the VendorCode+ManufacturerPartNo fallback. Same criteria as
-// the legacy version, but run IN THE STREAM, so rows without a match are
-// discarded immediately (memory is O(batch), not O(2.5M)).
-function matchSku(codeToSku, vcpn, vendorCode, manufacturerPartNo) {
-  for (const candidate of getEquivalentKeystoneCodes(vcpn)) {
-    const sku = codeToSku.get(candidate);
-    if (sku) return sku;
-  }
-  if (vendorCode && manufacturerPartNo) {
-    const fallback = `${vendorCode}${manufacturerPartNo}`;
-    if (fallback && fallback !== vcpn) {
-      for (const candidate of getEquivalentKeystoneCodes(fallback)) {
-        const sku = codeToSku.get(candidate);
-        if (sku) return sku;
-      }
-    }
-  }
-  return null;
 }
 
 const STAGING_RAW = "vp_keystone_raw";
