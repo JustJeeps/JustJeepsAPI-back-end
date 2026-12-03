@@ -43,6 +43,22 @@ module.exports = [
 
 
   },
+    {
+    jj_prefix: "AVX",
+    brand_name: "AVIX OFF-ROAD",
+    vendors: "Quadratec",
+    keystone_code: "",
+    meyer_code: "",
+    quadratec_code: "TRAILTEK",
+    tdot_code: "",
+    truck_parts_code: "",
+    partsEngine_code: "-vp-avix-tires-3508.aspx",
+    keystone_code_site: "",
+    keystone_ftp_brand: "",
+    premier_code: "",
+    t14_code: "",
+
+  },
   {
     jj_prefix: "ACA",
     brand_name: "Accuair",
@@ -4458,8 +4474,8 @@ module.exports = [
     brand_name: "Synergy MFG",
     niagara_code: "synergy",
     niagara_sku_prefixes: ["SYN-"],
-    vendors: "Meyer, Quadratec",
-    keystone_code: "",
+    vendors: "Meyer, Quadratec, Keystone",
+    keystone_code: "SYN",
     meyer_code: "SYN",
     quadratec_code: "Synergy Manufacturing",
     partsEngine_code: "-vp-synergy-2352.aspx",
