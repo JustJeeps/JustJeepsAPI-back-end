@@ -16,6 +16,7 @@ const cron = require('node-cron');
 const { createCommandGate } = require('./lib/cron/commandGate');
 const { spawn } = require('child_process');
 const logger = require('./utils/logger');
+const { trustProxy } = require('./utils/trustProxy');
 const {
 	sendCronNotification,
 	sendCronReport,
@@ -1264,10 +1265,11 @@ function scheduleQuickBooksLookupPreload() {
 	}, quickBooksPreloadDelayMs);
 }
 
-// Behind the Kamal/Traefik proxy: without this req.ip is always the proxy IP,
-// which breaks the audit log AND would put the whole internet in the same
-// bucket of the rate limiter below.
-app.set('trust proxy', 1);
+// Behind kamal-proxy (and, when proxied, Cloudflare): without this req.ip is always
+// the proxy IP, which breaks the audit log AND would put the whole internet in the
+// same bucket of the rate limiter below. Trusts kamal-proxy plus Cloudflare edges
+// only, so client-written X-Forwarded-For entries can never become req.ip.
+app.set('trust proxy', trustProxy);
 app.disable('x-powered-by');
 
 // Security headers (HSTS, nosniff, frameguard, referrer-policy).
