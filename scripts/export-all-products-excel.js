@@ -6,6 +6,7 @@ const ExcelJS = require('exceljs');
 const prisma = require('../lib/prisma');
 const { COMPETITOR: MYTRUCKPOINT } = require('../config/mytruckpoint');
 const { COMPETITOR: OFFROAD } = require('../config/offroad');
+const { COMPETITOR: TPS } = require('../config/tps');
 
 const includeAllBrands = process.argv.includes('--all-brands');
 
@@ -205,6 +206,7 @@ async function run() {
     { header: 'Niagara Jeeps Price', key: 'niagara_price' },
     { header: 'MyTruckPoint Price', key: 'mytruckpoint_price' },
     { header: 'Off-Road.ca Price', key: 'offroad_price' },
+    { header: 'Truck Part Superstore Price', key: 'tps_price' },
     { header: 'Status', key: 'status' },
     { header: 'Name', key: 'name' },
     { header: 'Part Status Meyer', key: 'partStatus_meyer' },
@@ -275,6 +277,7 @@ async function run() {
       niagara_price: getCompetitorValue(product, 'Niagara Jeeps'),
       mytruckpoint_price: getCompetitorValue(product, MYTRUCKPOINT.name),
       offroad_price: getCompetitorValue(product, OFFROAD.name),
+      tps_price: getCompetitorValue(product, TPS.name),
       tdot_price: getCompetitorValue(product, 'TDOT'),
       omix_cost: "",
       quadratec_cost: getVendorValue(product, 'Quadratec', 'vendor_cost'),
