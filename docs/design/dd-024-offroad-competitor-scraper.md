@@ -66,8 +66,12 @@ after review. Steps:
    (those are written for neither, by the shared matcher).
 3. Ricardo and the team review `proposal-with-prefixes.txt` and `team-review.csv`.
 
-A brand is `auto` only for an exact name whose page carries our brand as vendor on at least 90% of
-listings; a loose name, a mixed vendor, a handle claimed by two brands or two collections for one
+Names: a handle is exact when it is our brand name ("and" ignored: `k-n` for K&N); loose when our
+name opens a longer handle (`rough-country-lift-kits`), a handle of 4 letters or more opens our name
+(`skyjacker` for Skyjacker Suspension), or the handle is our name without its generic words (`fox`
+for Fox Racing). Loose handles are sampled only for a brand with no exact one, at most 3, closest in
+length first. A brand is `auto` only for an exact name whose page carries our brand as vendor on at
+least 90% of listings; a loose name, a mixed vendor, a handle claimed by two brands or two collections for one
 brand go to review; a page with no dominant vendor is a category and is rejected.
 
 ## 4. Code layout
@@ -108,6 +112,22 @@ floors, cron on, front column).
   discovery and the preview end to end on a fake store.
 
 ## 8. Open items
+
+### To decide before deploy C (cron on)
+
+- **Dead handles stop the night.** With one index page the handle check is skipped, so a renamed
+  collection answers 404, and 404 counts toward the 2 consecutive failures. Two dead handles in a
+  row (or a dead handle then a lasting 429) stop the run with nothing written, every night, until the
+  mapping is fixed. Options: keep it (fail loud) and watch the alert, or a core change so `NOT_FOUND`
+  does not count toward the limit, behind the goldens.
+- **The run holds the command queue.** Command crons run one at a time, so from 20:23 for up to
+  105 minutes `seed-orders-delta` and `alert-sku-cost` wait (deferred, never dropped), and the last
+  request can push the end near MyTruckPoint at 22:17. Set `OFFROAD_MAX_RUN_MINUTES` and the slot
+  from the measured dry run.
+- The gate of the discovery and the run wait out one 429 (`Retry-After`, capped at 180 s) before
+  stopping, which the plan accepted for a 60 s limit.
+
+### Shared core
 
 From the independent review of 2026-12-16. Both are in the shared core, left unchanged on purpose
 so Niagara and MyTruckPoint keep their behaviour; each needs its own change behind the goldens.

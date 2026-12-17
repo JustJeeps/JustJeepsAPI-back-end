@@ -158,3 +158,46 @@ test('a busy lock answers with the off-road.ca code', async () => {
 	assert.strictEqual(result.exitCode, 1);
 	assert.match(result.error, /^OFFROAD_BUSY: another Off-Road.ca run holds the lock/);
 });
+
+// A collect-only payload of the fake store, to replay with --from-snapshot.
+async function collectedSnapshot() {
+	const { deps, out } = setup({ argv: ['--collect-only'] });
+	await runSeedOffroad(deps);
+	return JSON.parse(out.files['/snap/offroad-collect-2026-12-16T20-23-00-000Z.json.gz']);
+}
+
+async function replay(payload) {
+	const { deps, out } = setup({ argv: ['--from-snapshot', '/snap/replay.json.gz'] });
+	out.files['/snap/replay.json.gz'] = JSON.stringify(payload);
+	return { result: await runSeedOffroad(deps), out };
+}
+
+test('a snapshot replay writes the same rows as the live run', async () => {
+	const { result, out } = await replay(await collectedSnapshot());
+	assert.strictEqual(result.exitCode, 0);
+	const written = JSON.parse(out.sql.find((q) => q.sql.includes('UPDATE')).params[1]);
+	assert.deepStrictEqual(written.map((r) => r.competitor_sku), ['ARBBP5160034R', '3500010']);
+	assert.ok(!out.urls.length, 'no request to the store');
+});
+
+test('a thin snapshot is refused and nothing is written', async () => {
+	const payload = await collectedSnapshot();
+	const { result, out } = await replay({ ...payload, items: [], collection: { ...payload.collection, items: 0 } });
+	assert.strictEqual(result.exitCode, 1);
+	assert.match(result.error, /^OFFROAD_BAD_SNAPSHOT: .*BELOW_MIN_ITEMS/);
+	assert.deepStrictEqual(out.sql, []);
+});
+
+test('a MyTruckPoint snapshot is refused by the off-road.ca run', async () => {
+	const { result, out } = await replay({ ...(await collectedSnapshot()), source: 'mytruckpoint' });
+	assert.strictEqual(result.exitCode, 1);
+	assert.match(result.error, /^OFFROAD_BAD_SNAPSHOT: not a Off-Road.ca payload/);
+	assert.deepStrictEqual(out.sql, []);
+});
+
+test('with no brand mapped, a run by hand is refused before the lock and the store, unless it replays a snapshot', () => {
+	const { noBrandsMessage } = require('../../prisma/seeds/seed-individual/seed-offroad');
+	assert.match(noBrandsMessage([], ['--dry-run']), /^OFFROAD_NO_BRANDS: /);
+	assert.strictEqual(noBrandsMessage([], ['--from-snapshot', 'x.json.gz']), null);
+	assert.strictEqual(noBrandsMessage([{ jjPrefix: 'ARB' }], []), null);
+});

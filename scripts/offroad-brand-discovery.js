@@ -31,7 +31,7 @@ const { createShopifyClient, makeError } = require('../lib/competitors/shopify/s
 const { createRequester } = require('../lib/competitors/shopify/requester');
 const { createCookieJar } = require('../lib/competitors/shopify/cookieJar');
 const { classifyResponse } = require('../lib/competitors/shopify/challenge');
-const { compact } = require('../lib/competitors/shopify/brandMap');
+const { compact, core } = require('../lib/competitors/shopify/brandMap');
 const { toCsv } = require('../lib/competitors/shopify/csv');
 const {
 	sitemapPaths, handlesFromSitemap, nameCandidates, vendorHistogram, measureVendorSample, decideAll, proposalLines, slimProducts,
@@ -45,10 +45,17 @@ const logger = { info: (m) => console.log(m), warn: (m) => console.warn(m), erro
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const profile = OFFROAD_PROFILE;
 
-function numberArg(argv, name, fallback, min) {
+const KNOWN_ARGS = ['--feed-pages', '--max-requests'];
+// --name 5 and --name=5 both work; an unknown flag is an error, never ignored.
+function numberArg(argv, name, fallback, min, max) {
+	const flags = argv.slice(2).filter((a) => a.startsWith('--'));
+	const unknown = flags.find((a) => !KNOWN_ARGS.includes(a.split('=')[0]));
+	if (unknown) throw new Error(`unknown argument ${unknown}; known: ${KNOWN_ARGS.join(', ')}`);
+	const inline = argv.find((a) => a.startsWith(`${name}=`));
 	const i = argv.indexOf(name);
-	const value = i >= 0 ? Number(argv[i + 1]) : fallback;
-	if (!Number.isFinite(value) || value < min) throw new Error(`${name} must be ${min} or more`);
+	const raw = inline ? inline.slice(name.length + 1) : i >= 0 ? argv[i + 1] : undefined;
+	const value = raw === undefined ? fallback : Number(raw);
+	if (!Number.isInteger(value) || value < min || value > max) throw new Error(`${name} must be a whole number from ${min} to ${max}`);
 	return value;
 }
 
@@ -127,21 +134,25 @@ async function probeVendorListing(run, readText, histogram) {
 	}
 }
 
-async function readFeed(run, client, pages) {
-	let histogram = {};
-	let read = 0;
+// Fills feed as it reads, so a budget stop keeps the pages already read.
+async function readFeed(run, client, pages, feed) {
 	for (let page = 1; page <= pages; page += 1) {
 		const body = await cached(`feed-${page}`, async () => ({ products: slimProducts((await run(`feed page ${page}`, () => client.fetchCollectionPage({ handle: 'all', page, limit: PAGE_SIZE }))).products) }));
-		histogram = vendorHistogram(body.products, histogram);
-		read += body.products.length;
-		if (body.products.length < PAGE_SIZE) break;
+		feed.histogram = vendorHistogram(body.products, feed.histogram);
+		feed.read += body.products.length;
+		if (body.products.length < PAGE_SIZE) return;
 	}
-	return { histogram, read };
 }
 
 function vendorRows(histogram) {
-	const ours = new Map(vendorsPrefix.filter((r) => r.jj_prefix && r.brand_name).map((r) => [compact(r.brand_name), `${r.brand_name} (${r.jj_prefix})`]));
-	return Object.entries(histogram).sort((a, b) => b[1] - a[1]).map(([vendor, listings]) => ({ Vendor: vendor, 'Listings in sample': listings, 'Our brand (same name)': ours.get(compact(vendor)) || '' }));
+	const rows = vendorsPrefix.filter((r) => r.jj_prefix && r.brand_name);
+	const label = (r) => `${r.brand_name} (${r.jj_prefix})`;
+	const byCompact = new Map(rows.map((r) => [compact(r.brand_name), label(r)]));
+	// Fallback without generic words: "SKYJACKER" for Skyjacker Suspension.
+	const byCore = new Map(rows.map((r) => [core(r.brand_name), label(r)]));
+	return Object.entries(histogram).sort((a, b) => b[1] - a[1]).map(([vendor, listings]) => ({
+		Vendor: vendor, 'Listings in sample': listings, 'Our brand (same name)': byCompact.get(compact(vendor)) || byCore.get(core(vendor)) || '',
+	}));
 }
 
 function reviewRows(decisions) {
@@ -169,8 +180,9 @@ function writeOutputs({ handles, feed, decisions, vendorProbe, partial }) {
 async function main() {
 	const contactEmail = String(process.env.SCRAPER_CONTACT_EMAIL || '').trim();
 	if (!contactEmail) throw new Error('SCRAPER_CONTACT_EMAIL is required: it identifies us in the User-Agent');
-	const feedPages = numberArg(process.argv, '--feed-pages', 40, 1);
-	const maxRequests = numberArg(process.argv, '--max-requests', 400, 3);
+	// The feed stops at page 100 (25,000 listings), so more pages cannot be read.
+	const feedPages = numberArg(process.argv, '--feed-pages', 40, 1, 100);
+	const maxRequests = numberArg(process.argv, '--max-requests', 400, 4, 5000);
 	fs.mkdirSync(CACHE_DIR, { recursive: true });
 	const userAgent = `JustJeepsPriceMonitor/1.0 (+${contactEmail})`;
 	const client = createShopifyClient({ fetch, baseUrl: DEFAULTS.baseUrl, userAgent, timeoutMs: DEFAULTS.timeoutMs, jar: createCookieJar(), profile });
@@ -182,43 +194,54 @@ async function main() {
 	const readText = createTextReader(userAgent);
 
 	// 1. Gate: any failure here ends the script before anything else is read.
-	const index = await cached('sitemap-index', () => run('sitemap index', () => readText('/sitemap.xml')));
+	// An index that lists no collection sitemap of this store (another origin,
+	// an HTML page) is never cached: nothing below could be trusted.
+	const index = await cached('sitemap-index', async () => {
+		const answer = await run('sitemap index', () => readText('/sitemap.xml'));
+		if (!sitemapPaths(answer.body, 'collections', DEFAULTS.baseUrl).length) throw new Error('the sitemap index lists no collection sitemap of off-road.ca: stop and check the site by hand');
+		return answer;
+	});
 	await cached('collections-index-1', async () => ({ count: (await run('collections index page 1', () => client.fetchCollectionsIndex(1, PAGE_SIZE))).collections.length }));
 	await cached('feed-1', async () => ({ products: slimProducts((await run('feed page 1', () => client.fetchCollectionPage({ handle: 'all', page: 1, limit: PAGE_SIZE }))).products) }));
 	logger.info('[offroad] gate passed: sitemap index, collections index and the products feed answered');
 
-	// 2. Collection handles from the collection sitemaps.
+	// 2 to 5. On the request budget, the outputs are still written for what
+	// was read (exit 2), and a rerun with a larger --max-requests resumes from
+	// the cache. Any other error stops the script with nothing written.
 	const handles = new Set();
-	for (const sitemap of sitemapPaths(index.body, 'collections', DEFAULTS.baseUrl)) {
-		const page = await cached(`sitemap-${sitemap}`, async () => ({ handles: handlesFromSitemap((await run(`sitemap ${sitemap}`, () => readText(sitemap))).body) }));
-		page.handles.forEach((h) => handles.add(h));
-	}
-	logger.info(`[offroad] ${handles.size} collection handles`);
-
-	// 3. Vendor histogram from the all-products feed (page 1 came with the gate, from the cache).
-	const feed = await readFeed(run, client, feedPages);
-
-	// 4. Page 1 of every brand-named collection. On the request budget, the
-	// outputs are still written for what was measured (exit 2), and a rerun
-	// with a larger --max-requests resumes from the cache.
-	const allCandidates = nameCandidates([...handles], vendorsPrefix);
+	const feed = { histogram: {}, read: 0 };
 	const measures = {};
-	let partial = null;
+	let candidates = [];
 	let vendorProbe = null;
+	let partial = null;
 	try {
-		for (const handle of [...new Set(allCandidates.map((c) => c.handle))]) {
+		// 2. Collection handles from the collection sitemaps.
+		for (const sitemap of sitemapPaths(index.body, 'collections', DEFAULTS.baseUrl)) {
+			const page = await cached(`sitemap-${sitemap}`, async () => ({ handles: handlesFromSitemap((await run(`sitemap ${sitemap}`, () => readText(sitemap))).body) }));
+			page.handles.forEach((h) => handles.add(h));
+		}
+		if (!handles.size) throw new Error('the collection sitemaps hold no collection handle: stop and check the site by hand');
+		logger.info(`[offroad] ${handles.size} collection handles`);
+
+		// 3. Vendor histogram from the all-products feed (page 1 came with the gate, from the cache).
+		await readFeed(run, client, feedPages, feed);
+
+		// 4. Page 1 of every brand-named collection.
+		candidates = nameCandidates([...handles], vendorsPrefix);
+		for (const handle of [...new Set(candidates.map((c) => c.handle))]) {
 			const page = await samplePage(run, client, handle);
 			measures[handle] = measureVendorSample(page.products, { maxPrice: DEFAULTS.maxPrice });
 		}
+
 		// 5. One probe of the vendor listing page, for the contingency of DD-024.
 		vendorProbe = await probeVendorListing(run, readText, feed.histogram);
 	} catch (error) {
 		if (error.code !== BUDGET) throw error;
 		partial = error.message;
 	}
-	const candidates = allCandidates.filter((c) => measures[c.handle]);
+	const measured = candidates.filter((c) => measures[c.handle]);
 
-	writeOutputs({ handles: [...handles], feed, decisions: decideAll(candidates, measures), vendorProbe, partial });
+	writeOutputs({ handles: [...handles], feed, decisions: decideAll(measured, measures), vendorProbe, partial });
 	if (partial) process.exitCode = 2;
 	logger.info(`[offroad] requests made this run: ${requester.stats().requests} (rate limited ${requester.stats().rateLimited}, challenged ${requester.stats().challenged})`);
 }

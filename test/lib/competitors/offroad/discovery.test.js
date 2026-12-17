@@ -35,6 +35,15 @@ test('tierOfHandle: exact for the same name, loose when our name opens the handl
 	assert.strictEqual(tierOfHandle('Rough Country', '1-inch-leveling-kit'), null);
 	assert.strictEqual(tierOfHandle('ARB', 'arbor-day'), null, 'whole words only');
 	assert.strictEqual(tierOfHandle('Suspension', 'suspension'), null, 'a generic name is a category');
+	assert.strictEqual(tierOfHandle('Skyjacker Suspension', 'skyjacker'), 'loose', 'a short handle opens our name');
+	assert.strictEqual(tierOfHandle('OMIX-ADA', 'omix'), 'loose');
+	assert.strictEqual(tierOfHandle('WeatherTech (MAP)', 'weathertech'), 'loose');
+	assert.strictEqual(tierOfHandle('Fox Racing', 'fox'), 'loose', 'our name without its generic words');
+	assert.strictEqual(tierOfHandle('K&N', 'k-n'), 'exact', 'and never tells brands apart');
+	assert.strictEqual(tierOfHandle('S&B Filters', 's-b-filters'), 'exact');
+	assert.strictEqual(tierOfHandle('Rough Country', 'rough'), 'loose');
+	assert.strictEqual(tierOfHandle('Pro Comp', 'pro'), null, 'a short handle under 4 letters needs the generic-word rule');
+	assert.strictEqual(tierOfHandle('Warn Industries', 'performance'), null, 'a generic handle never matches');
 });
 
 test('nameCandidates pairs our brands with handles once; loose names only without an exact one, at most 3', () => {
@@ -109,6 +118,12 @@ test('learnSkuPrefix proposes nothing for bare part numbers (Rough Country)', ()
 	const out = learnSkuPrefix(['111900', '51139', '50013'], ours('ROU', ['111900', '51139', '50013']));
 	assert.deepStrictEqual(out.prefixes, []);
 	assert.strictEqual(out.rawMatched, 3);
+});
+
+test('learnSkuPrefix takes the longest prefix and only letter-led text', () => {
+	assert.deepStrictEqual(learnSkuPrefix(['RC1234', 'RC5678'], ours('RC', ['1234', 'C1234', '5678', 'C5678'])).prefixes, ['RC'], 'RC + 1234, never R + C1234');
+	assert.deepStrictEqual(learnSkuPrefix(['W/100', 'W/200'], ours('XYZ', ['100', '200'])).prefixes, [], 'no punctuation');
+	assert.deepStrictEqual(learnSkuPrefix(['1A100', '1A200'], ours('XYZ', ['100', '200'])).prefixes, [], 'starts with a letter');
 });
 
 test('learnSkuPrefix never proposes text that varies, digits only, or a prefix that helps by accident once', () => {

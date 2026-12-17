@@ -37,20 +37,32 @@ npm run seed-offroad                                                   # collect
 In production: `set -a; source .env.production; set +a; kamal app exec --reuse "npm run seed-offroad -- --dry-run"`,
 inside tmux. Avoid 19:32 to 20:15 (seed-all), 22:17 to 23:00 (MyTruckPoint) and 01:43 to 08:05.
 
+## Before the first real run
+
+Check, read-only, that no competitor row already has this name in another spelling: the runner
+finds the competitor by name without case (`off-road.ca` would be reused), while the exports and
+the front match `Off-Road.ca` exactly, so a differently spelled row would leave every export empty.
+Also check that the Competitor id sequence is at or above `max(id)`.
+
 ## When it fails
 
-Same codes as MyTruckPoint with the `OFFROAD_` prefix. The two that matter most here:
+Same codes as MyTruckPoint with the `OFFROAD_` prefix. The ones that matter most here:
 
 | Code | Meaning | What to do |
 |---|---|---|
 | `OFFROAD_SOURCE_UNAVAILABLE` | 2 requests in a row failed, usually 429 after waiting `Retry-After` once | nothing was written; try another night. If it repeats, stop and tell Ricardo: never change the User-Agent or the address |
 | `OFFROAD_CHALLENGED` | Cloudflare challenge page | nothing was written; same as above |
+| `OFFROAD_NO_BRANDS` | no brand mapped yet (a run by hand before the mapping) | nothing was done; run the discovery first |
 
 ## Adding or fixing a brand
 
 1. In production: `kamal app exec --reuse "node scripts/offroad-brand-discovery.js"` (read-only,
-   cached, resumes; `--max-requests` caps one sitting, default 400). Outputs under
-   `/var/lib/justjeeps-api/prisma-seeds-logs/offroad/discovery/` on the host; copy them out.
+   cached, resumes; `--max-requests` caps one sitting, default 400; `--feed-pages` up to 100).
+   Exit 0 done, 1 stopped (gate, 429, challenge, error: nothing written), 2 partial (budget: outputs
+   written for what was read; rerun with a larger `--max-requests`, it resumes from the cache).
+   Outputs under `/var/lib/justjeeps-api/prisma-seeds-logs/offroad/discovery/` on the host. Copy the
+   whole folder, `cache/` included (the preview reads `cache/page1-*.json`):
+   `scp -r <host>:/var/lib/justjeeps-api/prisma-seeds-logs/offroad/discovery ./offroad-discovery`.
 2. On a laptop: `node scripts/offroad-match-preview.js --discovery <dir> --catalog <products.json>`
    with a read-only export of `sku, searchable_sku, status, jj_prefix`. Read `preview.csv`,
    `proposal-with-prefixes.txt` and `shared-bare-skus.csv`.

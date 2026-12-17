@@ -31,10 +31,23 @@ function buildDeps(argv) {
 	});
 }
 
+// Until the discovery maps brands (offroad_code), a run by hand would take
+// the lock, record a failed run and call the store for nothing: say why instead.
+function noBrandsMessage(brands, argv) {
+	if (brands.length || argv.some((a) => a.startsWith('--from-snapshot'))) return null;
+	return 'OFFROAD_NO_BRANDS: no brand is mapped to off-road.ca yet (offroad_code in vendors_prefix.js); run scripts/offroad-brand-discovery.js first, see docs/COMPETITOR-OFFROAD.md';
+}
+
 async function main() {
 	let deps = null;
 	try {
 		deps = buildDeps(process.argv.slice(2));
+		const refusal = noBrandsMessage(deps.brands, deps.argv);
+		if (refusal) {
+			console.error(`[offroad] ${refusal}`);
+			process.exitCode = 1;
+			return;
+		}
 		const result = await runSeedOffroad(deps);
 		process.exitCode = result.exitCode;
 	} catch (error) {
@@ -46,4 +59,4 @@ async function main() {
 }
 
 if (require.main === module) main();
-module.exports = { runSeedOffroad, parseArgs, lastFullRunRows, EXIT_PARTIAL, buildDeps };
+module.exports = { runSeedOffroad, parseArgs, lastFullRunRows, EXIT_PARTIAL, buildDeps, noBrandsMessage };

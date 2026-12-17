@@ -128,3 +128,22 @@ test('the request budget writes partial outputs for what was measured, exit 2', 
 	assert.match(out.partial, /--max-requests 5/);
 	assert.ok(out.decisions.length >= 1 && out.decisions.every((d) => d.products > 0 || d.status === 'rejected'));
 });
+
+test('a sitemap index with no collection sitemap of the store stops the script and is never cached', async (t) => {
+	const html = () => ({ status: 200, headers: new Headers({ 'content-type': 'text/html' }), text: async () => '<html>maintenance</html>' });
+	const { dir, error } = await runDiscovery(t, { answer: { '/sitemap.xml': html } });
+	assert.match(error.message, /lists no collection sitemap/);
+	assert.ok(!fs.existsSync(path.join(dir, 'cache', 'sitemap-index.json')));
+	assert.ok(!fs.existsSync(path.join(dir, 'discovery.json')));
+});
+
+test('an unknown argument is an error, never ignored, and --name=value works', async (t) => {
+	const typo = await runDiscovery(t, { argv: ['--max-request', '600'] });
+	assert.match(typo.error.message, /unknown argument --max-request/);
+	assert.strictEqual(typo.requests.length, 0);
+	const inline = await runDiscovery(t, { argv: ['--max-requests=4'] });
+	assert.strictEqual(inline.error, null);
+	assert.strictEqual(inline.exitCode, 2);
+	assert.match(readJson(path.join(inline.dir, 'discovery.json')).partial, /--max-requests 4/);
+	assert.strictEqual(inline.requests.length, 4);
+});
