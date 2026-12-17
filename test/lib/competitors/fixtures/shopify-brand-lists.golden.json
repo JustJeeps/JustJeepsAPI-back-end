@@ -1533,5 +1533,69 @@
     "BDHZ_"
    ]
   }
+ ],
+ "offroad": [
+  {
+   "jjPrefix": "BAP",
+   "brandName": "Banks Power",
+   "handle": "banks-power",
+   "skuPrefixes": [
+    "GBE"
+   ]
+  },
+  {
+   "jjPrefix": "BOA",
+   "brandName": "Body Armor 4x4",
+   "handle": "body-armor-4x4",
+   "skuPrefixes": [
+    "BOD"
+   ]
+  },
+  {
+   "jjPrefix": "DV8",
+   "brandName": "DV8 OffRoad",
+   "handle": "dv8-offroad",
+   "skuPrefixes": [
+    "DVE"
+   ]
+  },
+  {
+   "jjPrefix": "K&N",
+   "brandName": "K&N",
+   "handle": "k-n-engineering",
+   "skuPrefixes": [
+    "KNN"
+   ]
+  },
+  {
+   "jjPrefix": "ORL",
+   "brandName": "Oracle Lighting",
+   "handle": "oracle-lighting",
+   "skuPrefixes": [
+    "ORL"
+   ]
+  },
+  {
+   "jjPrefix": "RHI",
+   "brandName": "Rhino-Rack",
+   "handle": "rhino-rack",
+   "skuPrefixes": [
+    "RHR"
+   ]
+  },
+  {
+   "jjPrefix": "RC",
+   "brandName": "Rough Country",
+   "handle": "rough-country-products-canada-usa-wide-shipping",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "SKY",
+   "brandName": "Skyjacker Suspension",
+   "handle": "skyjacker",
+   "skuPrefixes": [
+    "SKY"
+   ]
+  }
  ]
 }
