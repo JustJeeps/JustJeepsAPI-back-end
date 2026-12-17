@@ -28,3 +28,12 @@ test('no handle or jj_prefix is mapped twice', () => {
 	assert.deepStrictEqual(seen(brands.map((b) => b.handle)), []);
 	assert.deepStrictEqual(seen(brands.map((b) => b.jjPrefix)), []);
 });
+
+test('off-road.ca allows half of a collection to be other brands; Niagara and MyTruckPoint keep 25%', () => {
+	const { OFFROAD_PROFILE } = require('../../../../lib/competitors/offroad/profile');
+	const { NIAGARA_PROFILE } = require('../../../../lib/competitors/niagara/profile');
+	const { MYTRUCKPOINT_PROFILE } = require('../../../../lib/competitors/mytruckpoint/profile');
+	assert.strictEqual(OFFROAD_PROFILE.maxForeignShare, 0.5);
+	assert.strictEqual(NIAGARA_PROFILE.maxForeignShare, 0.25);
+	assert.strictEqual(MYTRUCKPOINT_PROFILE.maxForeignShare, 0.25);
+});
