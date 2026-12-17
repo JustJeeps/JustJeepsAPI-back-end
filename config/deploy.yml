@@ -199,15 +199,16 @@ env:
     CRON_SEED_MYTRUCKPOINT_SCHEDULE: "17 22 * * 1-6"
     MYTRUCKPOINT_MIN_ITEMS: "120000"
     MYTRUCKPOINT_MIN_MATCHED: "11000"
-    # off-road.ca competitor prices (REQ-161, DD-024). Born off: the discovery,
-    # the production dry run and the first real run come first, then measured
-    # floors (OFFROAD_MIN_ITEMS, OFFROAD_MIN_MATCHED) and "true" here.
-    # Small v1 (8 brands, REQ-161): provisional floors so the first collect
-    # is not refused for being smaller than the whole store; deploy C sets
-    # them to about 80% of the measured run.
-    OFFROAD_MIN_ITEMS: "500"
-    OFFROAD_MIN_MATCHED: "100"
-    CRON_SEED_OFFROAD_ENABLED: "false"
+    # off-road.ca competitor prices (REQ-161, DD-024), 8 brands. Measured on
+    # 2026-12-17: collect 12,213 items in 11.5 min (73 requests), first real
+    # run 2942 matched 9,182. Floors at about 80% of that: a night under them
+    # writes nothing. 20:23 ends long before MyTruckPoint at 22:17; the run is
+    # stopped after 30 minutes so it never holds the command queue long.
+    CRON_SEED_OFFROAD_ENABLED: "true"
+    CRON_SEED_OFFROAD_SCHEDULE: "23 20 * * 1-6"
+    OFFROAD_MIN_ITEMS: "9800"
+    OFFROAD_MIN_MATCHED: "7300"
+    OFFROAD_MAX_RUN_MINUTES: "30"
     # Stale delete floor, set from that run: a night that matches fewer than
     # 6000 still updates prices but refuses to delete anything.
     LOWRIDERS_MIN_MATCHED: "6000"
