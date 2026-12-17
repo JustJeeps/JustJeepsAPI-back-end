@@ -85,6 +85,14 @@ const mytruckpointSeedSchedule = process.env.CRON_SEED_MYTRUCKPOINT_SCHEDULE || 
 // even at the cap; Sunday is left out for the Magento attribute jobs.
 const offroadSeedEnabled = process.env.CRON_SEED_OFFROAD_ENABLED === 'true';
 const offroadSeedSchedule = process.env.CRON_SEED_OFFROAD_SCHEDULE || '23 20 * * 1-6';
+// Truck Part Superstore competitor prices (REQ-164, DD-025): Shopify
+// collections, paced 5 s apart, capped at 120 minutes. Opt-in. 23:11 starts
+// after MyTruckPoint (22:17, about 42 minutes); jobs it overlaps (Meyer 00:07,
+// the 00:10 digest) are deferred, never dropped. The first measured run
+// decides between this slot and 20:57 (if it takes under about 45 minutes).
+// Sunday is left out for the Magento attribute jobs.
+const tpsSeedEnabled = process.env.CRON_SEED_TPS_ENABLED === 'true';
+const tpsSeedSchedule = process.env.CRON_SEED_TPS_SCHEDULE || '11 23 * * 1-6';
 const testCronEnabled = process.env.CRON_TEST_ENABLED === 'true';
 const testCronSchedule = process.env.CRON_TEST_SCHEDULE || '*/5 * * * *';
 const testCronCommand = process.env.CRON_TEST_COMMAND || 'seed-orders';
@@ -291,6 +299,14 @@ function getCronJobDefinitions({ includeDisabled = false } = {}) {
 			reportLogFile: 'prisma/seeds/logs/seed-offroad.log',
 		},
 		{
+			enabled: tpsSeedEnabled,
+			schedule: tpsSeedSchedule,
+			command: 'seed-tps',
+			jobName: 'Truck Part Superstore Competitor Prices',
+			logPrefix: 'Truck Part Superstore competitor prices',
+			reportLogFile: 'prisma/seeds/logs/seed-tps.log',
+		},
+		{
 			enabled: testCronEnabled,
 			schedule: testCronSchedule,
 			command: testCronCommand,
@@ -433,6 +449,8 @@ module.exports = {
 		mytruckpointSeedSchedule,
 		offroadSeedEnabled,
 		offroadSeedSchedule,
+		tpsSeedEnabled,
+		tpsSeedSchedule,
 		testCronEnabled,
 		testCronSchedule,
 		testCronCommand,
