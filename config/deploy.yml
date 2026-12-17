@@ -212,10 +212,16 @@ env:
     # DD-024 v2: the Jeep vehicle collections stay off until the vendor table
     # is reviewed from a discovery collect and checked in the sandbox.
     OFFROAD_MIXED_COLLECTIONS: "false"
-    # Truck Part Superstore competitor prices (REQ-164, DD-025): born off until
-    # the discovery, the mapping and the first real run; floors come from it.
-    CRON_SEED_TPS_ENABLED: "false"
+    # Truck Part Superstore competitor prices (REQ-164, DD-025): on since
+    # 2026-12-17, after the discovery, the mapping and the first real run.
+    CRON_SEED_TPS_ENABLED: "true"
     CRON_SEED_TPS_SCHEDULE: "11 23 * * 1-6"
+    # Floors at about 80% of the first real run (run 2961, 2026-12-17: 100,072
+    # listings, 13,314 matched; 95,771 listings once 5 brands left the mapping).
+    TPS_MIN_ITEMS: "76000"
+    TPS_MIN_MATCHED: "10600"
+    TPS_MAX_REQUESTS: "600"
+    TPS_MAX_RUN_MINUTES: "70"
     # Stale delete floor, set from that run: a night that matches fewer than
     # 6000 still updates prices but refuses to delete anything.
     LOWRIDERS_MIN_MATCHED: "6000"
