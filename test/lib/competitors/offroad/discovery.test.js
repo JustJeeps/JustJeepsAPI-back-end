@@ -120,6 +120,20 @@ test('learnSkuPrefix proposes nothing for bare part numbers (Rough Country)', ()
 	assert.strictEqual(out.rawMatched, 3);
 });
 
+test('learnSkuPrefix accepts the brand scheme even when we sell few of its parts (Skyjacker)', () => {
+	const theirs = ['SKY9070', 'SKYB8511', ...Array.from({ length: 18 }, (_, i) => `SKYX${i}`)];
+	const out = learnSkuPrefix(theirs, ours('SKY', ['9070', 'B8511']));
+	assert.deepStrictEqual(out.prefixes, ['SKY'], '2 matches of 20, but every SKU carries SKY');
+	assert.strictEqual(out.matchedWithPrefixes, 2);
+});
+
+test('learnSkuPrefix drops a shorter text inside an accepted prefix (SK inside SKY)', () => {
+	const theirs = ['SKY9070', 'SKYB8511', 'SKYYJ1', 'SKYYJ2', 'SKYZZ'];
+	// SKY + 9070 and SKY + B8511 are the scheme; SK + YYJ1 matches only by chance.
+	const out = learnSkuPrefix(theirs, ours('SKY', ['9070', 'B8511', 'YYJ1', 'YYJ2']));
+	assert.deepStrictEqual(out.prefixes, ['SKY']);
+});
+
 test('learnSkuPrefix takes the longest prefix and only letter-led text', () => {
 	assert.deepStrictEqual(learnSkuPrefix(['RC1234', 'RC5678'], ours('RC', ['1234', 'C1234', '5678', 'C5678'])).prefixes, ['RC'], 'RC + 1234, never R + C1234');
 	assert.deepStrictEqual(learnSkuPrefix(['W/100', 'W/200'], ours('XYZ', ['100', '200'])).prefixes, [], 'no punctuation');
