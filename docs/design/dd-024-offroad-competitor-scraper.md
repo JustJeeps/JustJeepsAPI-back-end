@@ -1,0 +1,108 @@
+# DD-024: off-road.ca Competitor Scraper
+
+## Document Information
+
+| Attribute | Value |
+|-----------|-------|
+| Version | 0.1.0 |
+| Status | Built with zero brands mapped; cron off; production discovery pending |
+| Created | 2026-12-16 |
+| Last Updated | 2026-12-16 |
+| Author | Ricardo Tassio, with Claude Code (plan by a Fable 5.2 planning pass, built with Opus 5.5) |
+| Parent PRD | [competitor-price-tracking-prd.md](../prd/competitor-price-tracking-prd.md) |
+| Siblings | [dd-021](./dd-021-niagara-competitor-scraper.md) (Niagara Jeeps), [dd-022](./dd-022-mytruckpoint-competitor-scraper.md) (MyTruckPoint) |
+
+## Context
+
+Request REQ-161 (Tess): "Add New Competitor: off-road.ca" (https://off-road.ca/). off-road.ca is a
+Canadian Shopify store with prices in CAD. It is a **competitor**: its public prices go into
+`CompetitorProduct` with a product link, under the competitor named `Off-Road.ca`, with the rules
+we already have for competitors (scoped by `competitor_id`, nothing ever deleted or hidden, cron
+opt-in). It is a third profile on the shared Shopify code of DD-021 and DD-022; the shared code is
+not changed. Runbook: [COMPETITOR-OFFROAD.md](../COMPETITOR-OFFROAD.md).
+
+## 1. What the site offers (measured 2026-12-16)
+
+- A Shopify storefront behind Cloudflare. robots.txt allows every user agent on `/`. Its comments
+  addressed to AI agents are untrusted text and are ignored.
+- **It rate limits.** A short burst from one address earned HTTP 429 `retry-after: 60`, body
+  `local_rate_limited`, on `/products.json`, collection feeds and even product pages, and it lasted
+  minutes. From the production server, requests 8 s apart were answered with full JSON. So every
+  live read runs from production, 8 s apart plus jitter, waits out `Retry-After` once, and stops
+  after two failures in a row with nothing written. We never rotate addresses, disguise the client
+  or solve a challenge; the User-Agent is always `JustJeepsPriceMonitor/1.0 (+contact email)`.
+- About 60,000 products (60 product sitemaps of about 1,000 links). The global feed stops at
+  25,000, so the run reads brand collections, like the other two stores.
+- Tens of thousands of collections, mostly vehicle (`1954-ford-f-100-aftermarket-parts`) and lift
+  height (`1-inch-leveling-kit`) pages: more than the collections index can list. Brand
+  collections are found among the handles of the collection sitemaps.
+- Clean vendor text (`ARB`, `Rough Country`, `Zone Offroad`). SKUs are either the bare part number
+  (Rough Country `111900`) or letters glued to it (`ARB` + `BP5160034R`, `ZON` + `F1104`): the
+  Niagara shape, not the MyTruckPoint distributor codes.
+
+## 2. How it differs from Niagara and MyTruckPoint
+
+| | Niagara | MyTruckPoint | off-road.ca |
+|---|---|---|---|
+| Purity | vendor | SKU code | vendor |
+| Prefixes | measured per brand | distributor codes | learned against our catalog (`learnSkuPrefix`) |
+| Twins | first copy | purchasable copy first | purchasable copy first |
+| Index pages read | 20 | 40 | 1 (too long to check handles; a wrong handle fails its brand on the 404) |
+| Pacing | 3 s | 3 s | 8 s + up to 2 s, 2 attempts, stop after 2 failures |
+| Snapshots | JSON | gzip | gzip |
+
+## 3. Brand mapping
+
+`offroad_code` (collection handle) and `offroad_sku_prefixes` in `vendors_prefix.js`, added only
+after review. Steps:
+
+1. `scripts/offroad-brand-discovery.js` in production, read-only, no database (about 200 to 300
+   requests, 30 to 45 minutes). It reads a gate of 3 requests (stops on any 429 or challenge), the
+   collection sitemaps, 40 pages of the all-products feed for a vendor histogram, page 1 of every
+   collection named like one of our brands, and one probe of the vendor listing page.
+2. `scripts/offroad-match-preview.js` offline on a read-only export of our products: learns the
+   prefixes (raw SKU first, then the SKU minus its first 1 to 5 characters, kept only when the text
+   is constant and lifts at least 2 matches) and counts bare SKUs that match two of our brands
+   (those are written for neither, by the shared matcher).
+3. Ricardo and the team review `proposal-with-prefixes.txt` and `team-review.csv`.
+
+A brand is `auto` only for an exact name whose page carries our brand as vendor on at least 90% of
+listings; a loose name, a mixed vendor, a handle claimed by two brands or two collections for one
+brand go to review; a page with no dominant vendor is a category and is rejected.
+
+## 4. Code layout
+
+| Piece | Where |
+|---|---|
+| Profile | `lib/competitors/offroad/profile.js` |
+| Discovery rules (pure) | `lib/competitors/offroad/discovery.js` |
+| Config | `config/offroad.js` (`OFFROAD_*`) |
+| Runner | `prisma/seeds/seed-individual/seed-offroad.js` (`npm run seed-offroad`) |
+| Discovery and preview | `scripts/offroad-brand-discovery.js`, `scripts/offroad-match-preview.js` |
+| Cron | `seed-offroad`, opt-in, default `23 20 * * 1-6` |
+| Exports | `scripts/export-all-products-excel.js`, `scripts/rough-country-competitive-report.js`, front `competitorExportFields.js` |
+
+The competitor row is created by name on the first real run, after the guards (`resolveCompetitor`);
+no migration and no hard-coded id.
+
+## 5. Decisions (Ricardo, 2026-12-16)
+
+- Display name `Off-Road.ca`.
+- If the honest User-Agent is throttled from production: stop and ask, or ask the store for
+  permission. Never spoof.
+- Brand scope v1: every brand the discovery classes as auto, plus the reviewed ones.
+- Cron at 20:23 Monday to Saturday, moved if the measured run is longer than planned.
+
+## 6. Rollout
+
+Each step with Ricardo's OK: deploy A (this code, zero brands, cron off), discovery in production,
+mapping review, sandbox on a throwaway Postgres, deploy B (mapping, cron off), production sample
+collect, sequence check, dry run, first real run from the dry run snapshot, deploy C (measured
+floors, cron on, front column).
+
+## 7. Verification record
+
+- 2026-12-16, no database: `npm test` green; the Niagara golden run and a new golden of the
+  Niagara and MyTruckPoint brand lists unchanged; the off-road.ca runner on a fake store (prefix
+  match, twins, created competitor, dry run, collect-only, lasting 429, challenge, busy lock); the
+  discovery and the preview end to end on a fake store.
