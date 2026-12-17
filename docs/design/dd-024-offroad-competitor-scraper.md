@@ -110,10 +110,29 @@ floors, cron on, front column).
   Niagara and MyTruckPoint brand lists unchanged; the off-road.ca runner on a fake store (prefix
   match, twins, created competitor, dry run, collect-only, lasting 429, challenge, busy lock); the
   discovery and the preview end to end on a fake store.
+- 2026-12-16, production discovery (130 requests, 0 rate limited): 65,437 collection handles,
+  almost all vehicle pages. Few brands have their own collection, so v1 is the 8 that do and that
+  we sell: Rough Country, DV8, Banks, Oracle, Skyjacker, Body Armor, Rhino-Rack, K&N. aFe, ARB,
+  Zone, ANZO and others have no collection (second step: the vendor listing page as a source).
+- 2026-12-17, first production collect: Rough Country dropped as impure (4,493 of 14,405 listings
+  are other brands, mostly Fuel wheels). The store profile now sets `maxForeignShare` (default 25%,
+  Niagara and MyTruckPoint unchanged; off-road.ca 50%). Second collect: 12,213 items, 8 brands ok,
+  73 requests, 11.5 minutes.
+- 2026-12-17, sandbox from that snapshot: dry run 9,182 matched, real run 9,182 inserted, rerun 0,
+  one price changed gives one update, a stale row is kept, Niagara and MyTruckPoint rows untouched.
+- 2026-12-17, production run 2942 from the same snapshot: `Off-Road.ca` id 8, 9,182 prices
+  (Rough Country 8,789). Three prices equal the live site.
 
 ## 8. Open items
 
-### To decide before deploy C (cron on)
+### Decided for deploy C (2026-12-17)
+
+- Dead handles: kept as is (fail loud). Only 8 collections, all checked on 2026-12-17; the night
+  alert says when one is renamed.
+- Command queue: cron at 20:23 Monday to Saturday, `OFFROAD_MAX_RUN_MINUTES` 30 (the run takes
+  about 12), floors `OFFROAD_MIN_ITEMS` 9800 and `OFFROAD_MIN_MATCHED` 7300 (about 80% of run 2942).
+
+### Background of those decisions
 
 - **Dead handles stop the night.** With one index page the handle check is skipped, so a renamed
   collection answers 404, and 404 counts toward the 2 consecutive failures. Two dead handles in a
