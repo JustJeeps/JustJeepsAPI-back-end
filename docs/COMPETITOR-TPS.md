@@ -65,13 +65,17 @@ Same codes as MyTruckPoint with the `TPS_` prefix. The ones that matter most her
    `--scope all` every brand of ours). Exit 0 done, 1 stopped (429, challenge, error: nothing
    written), 2 partial (budget: rerun, it resumes from the cache). Outputs under
    `/var/lib/justjeeps-api/prisma-seeds-logs/tps/discovery/` on the host; copy the folder with
-   `scp -r`. Read `proposal.txt` and `team-review.csv`.
+   `scp -r`. Read `proposal.txt` and `team-review.csv`. A partial run marks `proposal.txt` with
+   `# PARTIAL` on its first line: rerun until it finishes before pasting anything. The cache keeps
+   every answer; remove the `discovery` folder for a fresh read.
 2. Add `tps_code: "<handle>"` and `tps_sku_prefixes: ["DS_XXXX_"]` to the approved brands' rows in
    `vendors_prefix.js`. The file is kept by a colleague: add lines only and show the diff. Deploy.
 3. A full `--collect-only` in production, copy the `tps-collect-*.json.gz`, then on a laptop:
    `node scripts/tps-snapshot-audit.js --snapshot <file> --catalog <products.json> --out <dir>`
    with a read-only export of `sku, searchable_sku, status, jj_prefix`. Read `audit.csv`,
    `proposal-with-prefixes.txt` and `unmapped-prefixes.csv`; fix the mapping before any write.
+   Verdicts: `keep`, `review` (over 5 pages per match), `unmap` (read to the end, 0 matched) and
+   `not-collected` (the collect did not finish the brand: look before deciding).
 4. `npm test` (the mapping test and the golden of the other stores' brand lists).
 
 ## Turning it off

@@ -68,6 +68,19 @@ test('the proposal lists the kept brands with their final prefixes, never an unm
 	]);
 });
 
+test('a brand the collect did not finish is not-collected, never unmapped', () => {
+	const stats = brandStats.map((s) => (s.jjPrefix === 'GAT' ? { ...s, status: 'failed' } : s));
+	assert.strictEqual(byPrefix(auditBrands({ items, brandStats: stats, brands, catalog })).GAT.verdict, 'not-collected');
+	const missing = byPrefix(auditBrands({ items, brandStats: [], brands, catalog })).GAT;
+	assert.strictEqual(missing.status, 'not-collected');
+	assert.strictEqual(missing.verdict, 'not-collected');
+});
+
+test('a mapped prefix the snapshot did not show again is kept in the proposal', () => {
+	const mapped = brands.map((b) => (b.jjPrefix === 'WAR' ? { ...b, skuPrefixes: ['DS_BCSQ_', 'WRN'] } : b));
+	assert.deepStrictEqual(byPrefix(auditBrands({ items, brandStats, brands: mapped, catalog })).WAR.proposedPrefixes, ['DS_BCSQ_', 'WRN', 'DS_BCSX_']);
+});
+
 test('a brand above 5 pages per match is sent to review', () => {
 	const stats = brandStats.map((s) => (s.jjPrefix === 'WAR' ? { ...s, pages: 40 } : s));
 	assert.strictEqual(byPrefix(auditBrands({ items, brandStats: stats, brands, catalog })).WAR.verdict, 'review');
