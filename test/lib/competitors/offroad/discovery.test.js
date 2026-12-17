@@ -23,8 +23,9 @@ test('sitemapPaths keeps only the store own sitemaps of one kind, as paths with 
 
 test('handlesFromSitemap reads collection handles, lower case, once each', () => {
 	const xml = '<urlset><url><loc>https://off-road.ca/collections/Rough-Country</loc></url><url><loc>https://off-road.ca/collections/arb</loc></url>'
-		+ '<url><loc>https://off-road.ca/collections/arb</loc></url><url><loc>https://off-road.ca/products/x</loc></url></urlset>';
-	assert.deepStrictEqual(handlesFromSitemap(xml), ['rough-country', 'arb']);
+		+ '<url><loc>https://off-road.ca/collections/arb</loc></url><url><loc>https://off-road.ca/products/x</loc></url>'
+		+ '<url><loc>https://off-road.ca/collections/caf%C3%A9</loc></url><url><loc>https://off-road.ca/collections/bad%E0</loc></url></urlset>';
+	assert.deepStrictEqual(handlesFromSitemap(xml), ['rough-country', 'arb', 'café', 'bad%e0']);
 });
 
 test('tierOfHandle: exact for the same name, loose when our name opens the handle, never for categories', () => {
@@ -36,14 +37,16 @@ test('tierOfHandle: exact for the same name, loose when our name opens the handl
 	assert.strictEqual(tierOfHandle('Suspension', 'suspension'), null, 'a generic name is a category');
 });
 
-test('nameCandidates pairs our brands with handles once, exact before loose', () => {
+test('nameCandidates pairs our brands with handles once; loose names only without an exact one, at most 3', () => {
 	const rows = [
 		{ jj_prefix: 'ROU', brand_name: 'Rough Country' }, { jj_prefix: 'ROU', brand_name: 'Rough Country' },
-		{ jj_prefix: 'ARB', brand_name: 'ARB' }, { jj_prefix: 'XXX' },
+		{ jj_prefix: 'ARB', brand_name: 'ARB' }, { jj_prefix: 'ZON', brand_name: 'Zone Offroad' }, { jj_prefix: 'XXX' },
 	];
-	const out = nameCandidates(['rough-country-lift-kits', 'rough-country', 'arb', 'tires'], rows);
+	const handles = ['rough-country-lift-kits', 'rough-country', 'arb', 'tires', 'zone-offroad-a', 'zone-offroad-b', 'zone-offroad-c', 'zone-offroad-d'];
+	const out = nameCandidates(handles, rows);
 	assert.deepStrictEqual(out.map((c) => [c.jjPrefix, c.handle, c.tier]), [
-		['ROU', 'rough-country', 'exact'], ['ROU', 'rough-country-lift-kits', 'loose'], ['ARB', 'arb', 'exact'],
+		['ROU', 'rough-country', 'exact'], ['ARB', 'arb', 'exact'],
+		['ZON', 'zone-offroad-a', 'loose'], ['ZON', 'zone-offroad-b', 'loose'], ['ZON', 'zone-offroad-c', 'loose'],
 	]);
 });
 

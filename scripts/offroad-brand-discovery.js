@@ -14,7 +14,9 @@
 //   vendors.csv      every vendor of the feed sample, with our brand when the name is the same
 //   proposal.txt     vendors_prefix.js lines of the auto brands (prefixes come from the preview)
 //   team-review.csv  the brands a person must confirm
-//   cache/           every response, slimmed, so a rerun resumes and repeats no request
+//   cache/           every good answer (and 404s of sampled collections), slimmed, so a rerun
+//                    resumes and repeats no request; errors are never cached
+// Exit codes: 0 done, 1 stopped (gate, 429, challenge, error), 2 partial (request budget).
 // Nothing is written to the database or to vendors_prefix.js.
 //
 //   SCRAPER_CONTACT_EMAIL=... node scripts/offroad-brand-discovery.js [--feed-pages 40] [--max-requests 400]
@@ -76,15 +78,53 @@ function createTextReader(userAgent) {
 		const verdict = classifyResponse({ status: res.status, headers: res.headers, bodyText, expectJson: false });
 		if (verdict.kind === 'rate-limited') throw makeError(profile.code('RATE_LIMITED'), `${url} answered HTTP 429`, { status: 429, retryable: true, retryAfterMs: verdict.retryAfterMs });
 		if (verdict.kind === 'challenge') throw makeError(profile.code('CHALLENGED'), `${url}: ${verdict.reason}`, { status: res.status });
+		// Any other HTTP error is thrown too, so it is never cached as an answer;
+		// a 5xx is retried by the requester.
+		if (verdict.kind === 'error') throw makeError(profile.code('HTTP_ERROR'), `${url} answered HTTP ${res.status}`, { status: res.status, retryable: res.status >= 500 });
 		return { status: res.status, body: bodyText };
 	};
 }
 
+const BUDGET = 'OFFROAD_DISCOVERY_BUDGET';
 function budgeted(requester, maxRequests) {
 	return (label, fn) => {
-		if (requester.stats().requests >= maxRequests) throw new Error(`stopped at --max-requests ${maxRequests} before ${label}; rerun to resume from the cache`);
+		if (requester.stats().requests >= maxRequests) {
+			const error = new Error(`stopped at --max-requests ${maxRequests} before ${label}; rerun to resume from the cache`);
+			error.code = BUDGET;
+			throw error;
+		}
 		return requester.run(label, fn);
 	};
+}
+
+// A collection listed in the sitemap may still answer 404 on its JSON feed
+// (unpublished, or not on that sales channel): it is an empty sample, which
+// the rules reject, and the 404 is cached so a rerun does not ask again.
+async function samplePage(run, client, handle) {
+	return cached(`page1-${handle}`, async () => {
+		try {
+			return { products: slimProducts((await run(`sample ${handle}`, () => client.fetchCollectionPage({ handle, page: 1, limit: PAGE_SIZE }))).products) };
+		} catch (error) {
+			if (error.code === profile.code('NOT_FOUND')) return { products: [], notFound: true };
+			throw error;
+		}
+	});
+}
+
+// Informational: a failed probe is logged, never cached.
+async function probeVendorListing(run, readText, histogram) {
+	const top = Object.entries(histogram).sort((a, b) => b[1] - a[1])[0];
+	if (!top) return null;
+	try {
+		return await cached('vendor-probe', async () => {
+			const answer = await run('vendor listing probe', () => readText(`/collections/vendors?q=${encodeURIComponent(top[0])}`));
+			// Any /products/ link on the page counts, menus included: a hint only.
+			return { vendor: top[0], status: answer.status, productLinksOnPage: (answer.body.match(/\/products\/[a-z0-9-]+/g) || []).length };
+		});
+	} catch (error) {
+		if (error.code === BUDGET) throw error;
+		return { vendor: top[0], error: error.message };
+	}
 }
 
 async function readFeed(run, client, pages) {
@@ -111,16 +151,17 @@ function reviewRows(decisions) {
 	}));
 }
 
-function writeOutputs({ handles, feed, decisions, vendorProbe }) {
+function writeOutputs({ handles, feed, decisions, vendorProbe, partial }) {
 	const mapped = new Set(decisions.filter((d) => d.status !== 'rejected').map((d) => d.jjPrefix));
 	const notFound = [...new Map(vendorsPrefix.filter((r) => r.jj_prefix && r.brand_name && !mapped.has(r.jj_prefix)).map((r) => [r.jj_prefix, r.brand_name]))];
-	fs.writeFileSync(path.join(OUT_DIR, 'discovery.json'), JSON.stringify({ handles: handles.length, feedListingsRead: feed.read, vendorProbe, decisions, notFound }, null, 1));
+	fs.writeFileSync(path.join(OUT_DIR, 'discovery.json'), JSON.stringify({ partial, handles: handles.length, feedListingsRead: feed.read, vendorProbe, decisions, notFound }, null, 1));
 	const vendors = vendorRows(feed.histogram);
 	fs.writeFileSync(path.join(OUT_DIR, 'vendors.csv'), toCsv(Object.keys(vendors[0] || { Vendor: '' }), vendors));
 	fs.writeFileSync(path.join(OUT_DIR, 'proposal.txt'), `${proposalLines(decisions).join('\n')}\n`);
 	const rows = reviewRows(decisions);
 	fs.writeFileSync(path.join(OUT_DIR, 'team-review.csv'), toCsv(Object.keys(rows[0] || { 'Off-Road.ca collection': '' }), rows));
 	const count = (s) => decisions.filter((d) => d.status === s).length;
+	if (partial) logger.warn(`[offroad] PARTIAL: ${partial}`);
 	logger.info(`[offroad] discovery: ${handles.length} collection handles, ${feed.read} feed listings, ${Object.keys(feed.histogram).length} vendors; ${decisions.length} candidates: auto=${count('auto')} review=${count('review')} rejected=${count('rejected')}; ${notFound.length} of our brands without a collection`);
 	logger.info(`[offroad] outputs in ${OUT_DIR}`);
 }
@@ -157,24 +198,28 @@ async function main() {
 	// 3. Vendor histogram from the all-products feed (page 1 came with the gate, from the cache).
 	const feed = await readFeed(run, client, feedPages);
 
-	// 4. Page 1 of every brand-named collection.
-	const candidates = nameCandidates([...handles], vendorsPrefix);
+	// 4. Page 1 of every brand-named collection. On the request budget, the
+	// outputs are still written for what was measured (exit 2), and a rerun
+	// with a larger --max-requests resumes from the cache.
+	const allCandidates = nameCandidates([...handles], vendorsPrefix);
 	const measures = {};
-	for (const handle of [...new Set(candidates.map((c) => c.handle))]) {
-		const page = await cached(`page1-${handle}`, async () => ({ products: slimProducts((await run(`sample ${handle}`, () => client.fetchCollectionPage({ handle, page: 1, limit: PAGE_SIZE }))).products) }));
-		measures[handle] = measureVendorSample(page.products, { maxPrice: DEFAULTS.maxPrice });
+	let partial = null;
+	let vendorProbe = null;
+	try {
+		for (const handle of [...new Set(allCandidates.map((c) => c.handle))]) {
+			const page = await samplePage(run, client, handle);
+			measures[handle] = measureVendorSample(page.products, { maxPrice: DEFAULTS.maxPrice });
+		}
+		// 5. One probe of the vendor listing page, for the contingency of DD-024.
+		vendorProbe = await probeVendorListing(run, readText, feed.histogram);
+	} catch (error) {
+		if (error.code !== BUDGET) throw error;
+		partial = error.message;
 	}
+	const candidates = allCandidates.filter((c) => measures[c.handle]);
 
-	// 5. One probe of the vendor listing page, for the contingency of DD-024.
-	const topVendor = Object.entries(feed.histogram).sort((a, b) => b[1] - a[1])[0];
-	const vendorProbe = topVendor
-		? await cached('vendor-probe', async () => {
-			const answer = await run('vendor listing probe', () => readText(`/collections/vendors?q=${encodeURIComponent(topVendor[0])}`));
-			return { vendor: topVendor[0], status: answer.status, productLinks: (answer.body.match(/\/products\/[a-z0-9-]+/g) || []).length };
-		})
-		: null;
-
-	writeOutputs({ handles: [...handles], feed, decisions: decideAll(candidates, measures), vendorProbe });
+	writeOutputs({ handles: [...handles], feed, decisions: decideAll(candidates, measures), vendorProbe, partial });
+	if (partial) process.exitCode = 2;
 	logger.info(`[offroad] requests made this run: ${requester.stats().requests} (rate limited ${requester.stats().rateLimited}, challenged ${requester.stats().challenged})`);
 }
 

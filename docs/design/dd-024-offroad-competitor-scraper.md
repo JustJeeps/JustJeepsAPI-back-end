@@ -106,3 +106,15 @@ floors, cron on, front column).
   Niagara and MyTruckPoint brand lists unchanged; the off-road.ca runner on a fake store (prefix
   match, twins, created competitor, dry run, collect-only, lasting 429, challenge, busy lock); the
   discovery and the preview end to end on a fake store.
+
+## 8. Open items
+
+From the independent review of 2026-12-16. Both are in the shared core, left unchanged on purpose
+so Niagara and MyTruckPoint keep their behaviour; each needs its own change behind the goldens.
+
+- The collector still reads one collections index page a night that it cannot use (the index is
+  longer than one page), and when that request fails it goes on to the first brand instead of
+  stopping. Option: skip the index when a profile reads one page or fewer.
+- After a challenge page the shared requester waits 60 s and retries once. The run still stops
+  with `OFFROAD_CHALLENGED` if the second answer is a challenge too. Option: a profile flag for
+  stores where even that one retry is unwelcome.
