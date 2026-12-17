@@ -32,9 +32,9 @@ stub('../../prisma/seeds/api-calls/quadratec-excel.js', () => feedRows);
 const { buildQuadratecRows, quadratecSourceHash, KIT_SHEET_PATH } = require('../../prisma/seeds/seed-individual/seed-quadratec');
 
 test('the skip gate hash is unchanged without the kit and changes with the kit digest', () => {
-	const base = { fileDigest: 'csv', priceSheetDigest: 'sheet', rate: 1.55 };
+	const base = { fileDigest: 'csv', priceSheetDigest: 'sheet', rate: 1.6 };
 	const legacy = require('crypto').createHash('sha256')
-		.update('csv').update('|').update('sheet').update('|').update('1.55').digest('hex');
+		.update('csv').update('|').update('sheet').update('|').update('1.6').digest('hex');
 
 	assert.strictEqual(quadratecSourceHash(base), legacy, 'no kit on disk: same hash as before this change');
 	assert.strictEqual(quadratecSourceHash({ ...base, kitDigest: null }), legacy);
@@ -43,7 +43,7 @@ test('the skip gate hash is unchanged without the kit and changes with the kit d
 	assert.notStrictEqual(withKit, legacy);
 	assert.strictEqual(quadratecSourceHash({ ...base, kitDigest: 'kit-v1' }), withKit, 'deterministic');
 	assert.notStrictEqual(quadratecSourceHash({ ...base, kitDigest: 'kit-v2' }), withKit, 'a new kit upload is not skipped');
-	assert.notStrictEqual(quadratecSourceHash({ ...base, kitDigest: 'kit-v1', rate: 1.6 }), withKit);
+	assert.notStrictEqual(quadratecSourceHash({ ...base, kitDigest: 'kit-v1', rate: 1.55 }), withKit);
 });
 
 test('the kit file is looked up next to the gold sheet in api-calls', () => {

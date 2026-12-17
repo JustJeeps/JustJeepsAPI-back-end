@@ -1,4 +1,4 @@
-const DEFAULT_USD_TO_CAD_RATE = 1.55;
+const DEFAULT_USD_TO_CAD_RATE = 1.6;
 
 function parsePositiveNumber(value) {
   const parsed = Number.parseFloat(value);
