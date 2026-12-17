@@ -146,6 +146,13 @@ Discovery mode assigns by exact brand name to propose the table and is refused o
 unchanged. Out of reach: parts off-road.ca does not sell, and non-Jeep parts of brands without a
 collection of their own.
 
+Known limits, from the review of 2026-12-17: a page that fails twice in the middle of the largest
+collection (Wrangler, about 3,000 products) drops that collection, which is 1 of 69 for the
+`MIXED_FAILED_RATIO` check; only the match floor and the 80% match-drop guard stand behind it. A
+sample with only `--max-pages` still reads all 69 collections (`--brands` skips them). A replayed
+snapshot keeps from the Jeep collections only the vendors of the reviewed table, so a discovery
+collect can be replayed safely once its vendors are reviewed.
+
 Rollout: deploy with `OFFROAD_MIXED_COLLECTIONS=false`; after a normal night, a discovery collect in
 production, the vendor proposal, review, sandbox from that snapshot, then the table and
 `OFFROAD_MIXED_COLLECTIONS` on, `OFFROAD_MAX_RUN_MINUTES` raised for the extra requests, floors
