@@ -1,0 +1,1537 @@
+{
+ "niagara": [
+  {
+   "jjPrefix": "ADS",
+   "brandName": "Adams Driveshaft",
+   "handle": "adams-driveshaft",
+   "skuPrefixes": [
+    "ADS-"
+   ]
+  },
+  {
+   "jjPrefix": "ADD",
+   "brandName": "Addictive Desert Designs",
+   "handle": "addictive-desert-designs",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "AFE",
+   "brandName": "aFe Power",
+   "handle": "afe-power",
+   "skuPrefixes": [
+    "AFE-"
+   ]
+  },
+  {
+   "jjPrefix": "AIR",
+   "brandName": "AIRAID",
+   "handle": "airaid",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "ABZ",
+   "brandName": "AirBedz",
+   "handle": "airbedz",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "AID",
+   "brandName": "Air Design",
+   "handle": "airdesign",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "ALR",
+   "brandName": "AlphaRex",
+   "handle": "alpharex",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "AMR",
+   "brandName": "American Racing",
+   "handle": "american-racing-wheels",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "AMP",
+   "brandName": "AMP Research",
+   "handle": "amp-research",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "AMT",
+   "brandName": "AMP Tires",
+   "handle": "amp-tires",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "ANU",
+   "brandName": "ANZO USA",
+   "handle": "anzo-usa",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "ARB",
+   "brandName": "ARB",
+   "handle": "arb",
+   "skuPrefixes": [
+    "ARB-"
+   ]
+  },
+  {
+   "jjPrefix": "ARS",
+   "brandName": "Aries Automotive",
+   "handle": "aries-automotive",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "AML",
+   "brandName": "Armorlite",
+   "handle": "armorlite",
+   "skuPrefixes": [
+    "AML-"
+   ]
+  },
+  {
+   "jjPrefix": "AVS",
+   "brandName": "Auto Ventshade",
+   "handle": "auto-ventshade",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "BAJ",
+   "brandName": "Baja Designs",
+   "handle": "baja-designs",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "BAP",
+   "brandName": "Banks Power",
+   "handle": "banks-power",
+   "skuPrefixes": [
+    "BAN-"
+   ]
+  },
+  {
+   "jjPrefix": "BDS",
+   "brandName": "BDS Suspension",
+   "handle": "bds-suspension",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "BED",
+   "brandName": "BedRug",
+   "handle": "bedrug",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "BST",
+   "brandName": "BESTOP",
+   "handle": "bestop",
+   "skuPrefixes": [
+    "BESTOP-"
+   ]
+  },
+  {
+   "jjPrefix": "BFG",
+   "brandName": "BF Goodrich Tires",
+   "handle": "bfgoodrich",
+   "skuPrefixes": [
+    "BFG-"
+   ]
+  },
+  {
+   "jjPrefix": "BIL",
+   "brandName": "Bilstein",
+   "handle": "bilstein",
+   "skuPrefixes": [
+    "BIL-"
+   ]
+  },
+  {
+   "jjPrefix": "BHO",
+   "brandName": "Black Horse Offroad",
+   "handle": "black-horse-off-road",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "BLR",
+   "brandName": "Black Rhino",
+   "handle": "black-rhino-wheels",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "BOA",
+   "brandName": "Body Armor 4x4",
+   "handle": "body-armor-4x4",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "BOL",
+   "brandName": "Bolt Lock",
+   "handle": "bolt-lock",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "BOR",
+   "brandName": "Borla Performance",
+   "handle": "borla",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "BRM",
+   "brandName": "Brand Motion",
+   "handle": "brandmotion",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "BUB",
+   "brandName": "Bubba Rope",
+   "handle": "bubba-gear",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "BUS",
+   "brandName": "BUSHWACKER",
+   "handle": "bushwacker",
+   "skuPrefixes": [
+    "BUS-"
+   ]
+  },
+  {
+   "jjPrefix": "CAM",
+   "brandName": "Camco",
+   "handle": "camco",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "COR",
+   "brandName": "Corsa Performance",
+   "handle": "corsa-performance",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "COV",
+   "brandName": "Covercraft",
+   "handle": "covercraft",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "CBF",
+   "brandName": "Combat Off Road",
+   "handle": "combat-off-road",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "CRO",
+   "brandName": "Crown Automotive",
+   "handle": "crown-automotive",
+   "skuPrefixes": [
+    "CAS-"
+   ]
+  },
+  {
+   "jjPrefix": "CMF",
+   "brandName": "Curt Manufacturing",
+   "handle": "curt-manufacturing",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "DSP",
+   "brandName": "Dana Spicer",
+   "handle": "dana-spicer",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "DAY",
+   "brandName": "Daystar",
+   "handle": "daystar",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "DKD",
+   "brandName": "Decked",
+   "handle": "decked",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "DEZ",
+   "brandName": "DeeZee",
+   "handle": "dee-zee-1",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "DOD",
+   "brandName": "Diode Dynamics",
+   "handle": "diode-dynamics",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "DIL",
+   "brandName": "Dirty Life",
+   "handle": "dirty-life",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "DOM",
+   "brandName": "Dometic",
+   "handle": "dometic",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "DOR",
+   "brandName": "Dorman",
+   "handle": "dorman",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "DRT",
+   "brandName": "Draw-Tite",
+   "handle": "draw-tite",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "DV8",
+   "brandName": "DV8 OffRoad",
+   "handle": "dv8-off-road",
+   "skuPrefixes": [
+    "DV8-"
+   ]
+  },
+  {
+   "jjPrefix": "EAT",
+   "brandName": "EATON",
+   "handle": "eaton",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "EGR",
+   "brandName": "EGR",
+   "handle": "egr",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "EVO",
+   "brandName": "EVO Manufacturing",
+   "handle": "evo-manufacturing",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "EXT",
+   "brandName": "Extang",
+   "handle": "extang",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "FBF",
+   "brandName": "Fab Fours",
+   "handle": "fab-fours",
+   "skuPrefixes": [
+    "FFR-"
+   ]
+  },
+  {
+   "jjPrefix": "FBT",
+   "brandName": "Fabtech",
+   "handle": "fabtech",
+   "skuPrefixes": [
+    "FAB-"
+   ]
+  },
+  {
+   "jjPrefix": "F55",
+   "brandName": "Factor 55",
+   "handle": "factor-55",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "FTN",
+   "brandName": "Firestone",
+   "handle": "firestone",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "FIS",
+   "brandName": "Fishbone Offroad",
+   "handle": "fishbone-offroad",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "FLM",
+   "brandName": "FlowMaster",
+   "handle": "flowmaster",
+   "skuPrefixes": [
+    "FLO-"
+   ]
+  },
+  {
+   "jjPrefix": "FOX",
+   "brandName": "Fox Racing",
+   "handle": "fox",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "FOR",
+   "brandName": "Fuel Off-Road",
+   "handle": "fuel-off-road",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "GOR",
+   "brandName": "Go Rhino",
+   "handle": "go-rhino",
+   "skuPrefixes": [
+    "RHI-"
+   ]
+  },
+  {
+   "jjPrefix": "GRA",
+   "brandName": "Gorilla Automotive",
+   "handle": "gorilla-automotive",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "GTS",
+   "brandName": "GT Styling",
+   "handle": "gt-styling",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "HVC",
+   "brandName": "Havoc Offroad",
+   "handle": "havoc-offroad",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "HWG",
+   "brandName": "Hellwig Suspension",
+   "handle": "hellwig",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "HIL",
+   "brandName": "Hi-Lift Jack",
+   "handle": "hi-lift-jack",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "HU",
+   "brandName": "Husky Liners",
+   "handle": "husky-liners",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "ICO",
+   "brandName": "ICON Vehicle Dynamics",
+   "handle": "icon-vehicle-dynamics",
+   "skuPrefixes": [
+    "ICON-"
+   ]
+  },
+  {
+   "jjPrefix": "ION",
+   "brandName": "ION Alloy Wheels",
+   "handle": "ion-alloy",
+   "skuPrefixes": [
+    "ION-"
+   ]
+  },
+  {
+   "jjPrefix": "JWS",
+   "brandName": "J.W. Speaker",
+   "handle": "jw-speaker",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "JKS",
+   "brandName": "JKS Manufacturing",
+   "handle": "jks-manufacturing",
+   "skuPrefixes": [
+    "JKS"
+   ]
+  },
+  {
+   "jjPrefix": "K&N",
+   "brandName": "K&N",
+   "handle": "k-n-filters",
+   "skuPrefixes": [
+    "KNN-"
+   ]
+  },
+  {
+   "jjPrefix": "KCH",
+   "brandName": "KC HILITES",
+   "handle": "kc-hilites",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "KEN",
+   "brandName": "Kentrol",
+   "handle": "kentrol",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "KIN",
+   "brandName": "King Off Road",
+   "handle": "king-shocks",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "KLN",
+   "brandName": "Kleinn",
+   "handle": "kleinn",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "KMC",
+   "brandName": "KMC Wheels",
+   "handle": "kmc-wheels",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "LUL",
+   "brandName": "Lube Locker",
+   "handle": "lube-locker",
+   "skuPrefixes": [
+    "LUB-"
+   ]
+  },
+  {
+   "jjPrefix": "MGF",
+   "brandName": "MagnaFlow",
+   "handle": "magnaflow",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "MAW",
+   "brandName": "Mayhem Wheels",
+   "handle": "mayhem",
+   "skuPrefixes": [
+    "MAY-"
+   ]
+  },
+  {
+   "jjPrefix": "MBP",
+   "brandName": "MBRP Inc",
+   "handle": "mbrp",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "MRW",
+   "brandName": "Method Race Wheels",
+   "handle": "method-wheels",
+   "skuPrefixes": [
+    "METHOD-"
+   ]
+  },
+  {
+   "jjPrefix": "MKT",
+   "brandName": "MICKEY THOMPSON Tires/Wheels",
+   "handle": "mickey-thompson-off-road-tires",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "MIS",
+   "brandName": "Mishimoto",
+   "handle": "mishimoto",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "MO",
+   "brandName": "MOPAR",
+   "handle": "mopar",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "MMT",
+   "brandName": "Morimoto",
+   "handle": "morimoto",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "MRY",
+   "brandName": "MORryde",
+   "handle": "mor-ryde",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "NFB",
+   "brandName": "N-Fab",
+   "handle": "n-fab",
+   "skuPrefixes": [
+    "NFB-"
+   ]
+  },
+  {
+   "jjPrefix": "NIT",
+   "brandName": "Nitto Tire",
+   "handle": "nitto-tires",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "NOC",
+   "brandName": "NOCO",
+   "handle": "noco",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "OPT",
+   "brandName": "Optima Batteries",
+   "handle": "optima-batteries",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "ORL",
+   "brandName": "Oracle Lighting",
+   "handle": "oracle-lighting",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "OVS",
+   "brandName": "Overland Vehicle Systems",
+   "handle": "overland-vehicle-systems",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "PAR",
+   "brandName": "Paramount Automotive",
+   "handle": "paramount-automotive",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "PED",
+   "brandName": "Pedal Commander",
+   "handle": "pedal-commander",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "PLC",
+   "brandName": "Plasticolor",
+   "handle": "plasticolor",
+   "skuPrefixes": [
+    "PLA-"
+   ]
+  },
+  {
+   "jjPrefix": "PST",
+   "brandName": "Power Stop",
+   "handle": "powerstop",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "PUT",
+   "brandName": "Putco",
+   "handle": "putco",
+   "skuPrefixes": [
+    "PUT-"
+   ]
+  },
+  {
+   "jjPrefix": "QKE",
+   "brandName": "Quake LED",
+   "handle": "quake-led",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "RPG",
+   "brandName": "Rampage Products",
+   "handle": "rampage",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "RAN",
+   "brandName": "Rancho",
+   "handle": "rancho",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "RNH",
+   "brandName": "Ranch Hand",
+   "handle": "ranch-hand",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "RL",
+   "brandName": "ReadyLIFT",
+   "handle": "readylift",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "RHI",
+   "brandName": "Rhino-Rack",
+   "handle": "rhino-rack",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "RG",
+   "brandName": "Rightline Gear",
+   "handle": "rightline-gear",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "RIG",
+   "brandName": "Rigid Industries",
+   "handle": "rigid-industries",
+   "skuPrefixes": [
+    "RIG"
+   ]
+  },
+  {
+   "jjPrefix": "RAM",
+   "brandName": "Road Armor",
+   "handle": "road-armor",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "RKJ",
+   "brandName": "RockJock",
+   "handle": "rockjock",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "RSE",
+   "brandName": "Rock Slide Engineering",
+   "handle": "rock-slide-engineering",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "ROT",
+   "brandName": "RotoPax",
+   "handle": "rotopax",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "RC",
+   "brandName": "Rough Country",
+   "handle": "rough-country",
+   "skuPrefixes": [
+    "RCS"
+   ]
+  },
+  {
+   "jjPrefix": "RSI",
+   "brandName": "RSI",
+   "handle": "rsi",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "RR",
+   "brandName": "Rugged Ridge",
+   "handle": "rugged-ridge",
+   "skuPrefixes": [
+    "DMC-"
+   ]
+  },
+  {
+   "jjPrefix": "SNB",
+   "brandName": "S&B Filters",
+   "handle": "s-b-filters",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "SKY",
+   "brandName": "Skyjacker Suspension",
+   "handle": "skyjacker-suspensions",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "SB",
+   "brandName": "Smittybilt",
+   "handle": "smittybilt",
+   "skuPrefixes": [
+    "SMB-"
+   ]
+  },
+  {
+   "jjPrefix": "SFX",
+   "brandName": "SpeedFX",
+   "handle": "speedfx",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "SPT",
+   "brandName": "SpiderTrax",
+   "handle": "spidertrax",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "SPA",
+   "brandName": "Spyder Automotive",
+   "handle": "spyder-automotive",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "SMA",
+   "brandName": "Steer Smarts",
+   "handle": "steer-smarts",
+   "skuPrefixes": [
+    "SMT-"
+   ]
+  },
+  {
+   "jjPrefix": "SC",
+   "brandName": "Superchips",
+   "handle": "superchips",
+   "skuPrefixes": [
+    "SPC-"
+   ]
+  },
+  {
+   "jjPrefix": "SUP",
+   "brandName": "Superlift",
+   "handle": "superlift",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "SUW",
+   "brandName": "Superwinch",
+   "handle": "superwinch",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "SYN",
+   "brandName": "Synergy MFG",
+   "handle": "synergy",
+   "skuPrefixes": [
+    "SYN-"
+   ]
+  },
+  {
+   "jjPrefix": "TER",
+   "brandName": "TeraFlex",
+   "handle": "teraflex",
+   "skuPrefixes": [
+    "TER"
+   ]
+  },
+  {
+   "jjPrefix": "TIM",
+   "brandName": "Timbren",
+   "handle": "timbren",
+   "skuPrefixes": [
+    "TIM-"
+   ]
+  },
+  {
+   "jjPrefix": "TO",
+   "brandName": "Toyo Tires",
+   "handle": "toyo-tires",
+   "skuPrefixes": [
+    "TOYO-"
+   ]
+  },
+  {
+   "jjPrefix": "TFX",
+   "brandName": "TrailFX",
+   "handle": "trailfx",
+   "skuPrefixes": [
+    "TFX-"
+   ]
+  },
+  {
+   "jjPrefix": "TRX",
+   "brandName": "Truxedo",
+   "handle": "truxedo",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "TFS",
+   "brandName": "Tuff Stuff 4x4",
+   "handle": "tuff-stuff",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "TY",
+   "brandName": "Tuffy Products",
+   "handle": "tuffy",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "TGA",
+   "brandName": "Tyger Auto",
+   "handle": "tyger-auto",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "UND",
+   "brandName": "Undercover",
+   "handle": "undercover",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "WAR",
+   "brandName": "WARN",
+   "handle": "warn-industries",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "WA",
+   "brandName": "Warrior Products",
+   "handle": "warrior-products",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "WTC",
+   "brandName": "WeatherTech (MAP)",
+   "handle": "weathertech",
+   "skuPrefixes": [
+    "WTC-"
+   ]
+  },
+  {
+   "jjPrefix": "WES",
+   "brandName": "Westin Automotive",
+   "handle": "westin-automotive",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "XKG",
+   "brandName": "XK Glow",
+   "handle": "xk-glow",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "YUK",
+   "brandName": "Yukon",
+   "handle": "yukon-gear-axle",
+   "skuPrefixes": [
+    "YUK-"
+   ]
+  },
+  {
+   "jjPrefix": "BAK",
+   "brandName": "Bak Industries",
+   "handle": "bak-industries",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "ZAM",
+   "brandName": "Z Automotive",
+   "handle": "z-automotive",
+   "skuPrefixes": [
+    "ZAT-"
+   ]
+  },
+  {
+   "jjPrefix": "ZOR",
+   "brandName": "Zone Offroad",
+   "handle": "zone-offroad",
+   "skuPrefixes": []
+  },
+  {
+   "jjPrefix": "ZRD",
+   "brandName": "ZROADZ",
+   "handle": "zroadz",
+   "skuPrefixes": []
+  }
+ ],
+ "mytruckpoint": [
+  {
+   "jjPrefix": "ADD",
+   "brandName": "Addictive Desert Designs",
+   "handle": "addictive-desert-designs",
+   "skuPrefixes": [
+    "GGVF_"
+   ]
+  },
+  {
+   "jjPrefix": "AFE",
+   "brandName": "aFe Power",
+   "handle": "afe_power",
+   "skuPrefixes": [
+    "BKJC_",
+    "AFE"
+   ]
+  },
+  {
+   "jjPrefix": "ALY",
+   "brandName": "Alloy USA",
+   "handle": "alloy-usa",
+   "skuPrefixes": [
+    "BKWL_"
+   ]
+  },
+  {
+   "jjPrefix": "ALR",
+   "brandName": "AlphaRex",
+   "handle": "alpharex",
+   "skuPrefixes": [
+    "HWWK_"
+   ]
+  },
+  {
+   "jjPrefix": "AMP",
+   "brandName": "AMP Research",
+   "handle": "amp_research",
+   "skuPrefixes": [
+    "BGQD_"
+   ]
+  },
+  {
+   "jjPrefix": "ANU",
+   "brandName": "ANZO USA",
+   "handle": "anzo-usa",
+   "skuPrefixes": [
+    "ZUKT_"
+   ]
+  },
+  {
+   "jjPrefix": "ARS",
+   "brandName": "Aries Automotive",
+   "handle": "aries-automotive",
+   "skuPrefixes": [
+    "BBDR_",
+    "ARI"
+   ]
+  },
+  {
+   "jjPrefix": "BAJ",
+   "brandName": "Baja Designs",
+   "handle": "baja-designs",
+   "skuPrefixes": [
+    "FGXX_"
+   ]
+  },
+  {
+   "jjPrefix": "BAP",
+   "brandName": "Banks Power",
+   "handle": "banks-power",
+   "skuPrefixes": [
+    "BKQC_"
+   ]
+  },
+  {
+   "jjPrefix": "BDS",
+   "brandName": "BDS Suspension",
+   "handle": "bds-suspension",
+   "skuPrefixes": [
+    "BLDV_"
+   ]
+  },
+  {
+   "jjPrefix": "BED",
+   "brandName": "BedRug",
+   "handle": "bedrug",
+   "skuPrefixes": [
+    "BRLQ_"
+   ]
+  },
+  {
+   "jjPrefix": "BIL",
+   "brandName": "Bilstein",
+   "handle": "bilstein",
+   "skuPrefixes": [
+    "BBGL_"
+   ]
+  },
+  {
+   "jjPrefix": "BHO",
+   "brandName": "Black Horse Offroad",
+   "handle": "black-horse-off-road",
+   "skuPrefixes": [
+    "GDRD_"
+   ]
+  },
+  {
+   "jjPrefix": "BLX",
+   "brandName": "Blue Ox",
+   "handle": "blue-ox",
+   "skuPrefixes": [
+    "FDRW_"
+   ]
+  },
+  {
+   "jjPrefix": "BOA",
+   "brandName": "Body Armor 4x4",
+   "handle": "body-armor-4x4",
+   "skuPrefixes": [
+    "HCTY_"
+   ]
+  },
+  {
+   "jjPrefix": "BUC",
+   "brandName": "Borgeson",
+   "handle": "borgeson",
+   "skuPrefixes": [
+    "BLCC_"
+   ]
+  },
+  {
+   "jjPrefix": "BUS",
+   "brandName": "BUSHWACKER",
+   "handle": "bushwacker",
+   "skuPrefixes": [
+    "BDMQ_"
+   ]
+  },
+  {
+   "jjPrefix": "CAM",
+   "brandName": "Camco",
+   "handle": "camco",
+   "skuPrefixes": [
+    "BBJF_",
+    "CFTT_"
+   ]
+  },
+  {
+   "jjPrefix": "CAR",
+   "brandName": "CARR",
+   "handle": "carr",
+   "skuPrefixes": [
+    "BDPH_"
+   ]
+  },
+  {
+   "jjPrefix": "CFR",
+   "brandName": "Centerforce",
+   "handle": "centerforce",
+   "skuPrefixes": [
+    "BDPL_"
+   ]
+  },
+  {
+   "jjPrefix": "COV",
+   "brandName": "Covercraft",
+   "handle": "covercraft",
+   "skuPrefixes": [
+    "BBLQ_"
+   ]
+  },
+  {
+   "jjPrefix": "DKD",
+   "brandName": "Decked",
+   "handle": "decked",
+   "skuPrefixes": [
+    "FXWQ_"
+   ]
+  },
+  {
+   "jjPrefix": "DEZ",
+   "brandName": "DeeZee",
+   "handle": "dee-zee",
+   "skuPrefixes": [
+    "BDSN_",
+    "DEE"
+   ]
+  },
+  {
+   "jjPrefix": "DOD",
+   "brandName": "Diode Dynamics",
+   "handle": "diode-dynamics",
+   "skuPrefixes": [
+    "GBFG_"
+   ]
+  },
+  {
+   "jjPrefix": "DOR",
+   "brandName": "Dorman",
+   "handle": "dorman",
+   "skuPrefixes": [
+    "BKKY_",
+    "BCZF_",
+    "DGKF_",
+    "D18"
+   ]
+  },
+  {
+   "jjPrefix": "DRT",
+   "brandName": "Draw-Tite",
+   "handle": "draw-tite",
+   "skuPrefixes": [
+    "BDTK_"
+   ]
+  },
+  {
+   "jjPrefix": "DUH",
+   "brandName": "DU-HA",
+   "handle": "du-ha",
+   "skuPrefixes": [
+    "CNSQ_"
+   ]
+  },
+  {
+   "jjPrefix": "DV8",
+   "brandName": "DV8 OffRoad",
+   "handle": "dv8-offroad",
+   "skuPrefixes": [
+    "HKJT_"
+   ]
+  },
+  {
+   "jjPrefix": "EBC",
+   "brandName": "EBC Brakes",
+   "handle": "ebc-brakes",
+   "skuPrefixes": [
+    "BHWL_"
+   ]
+  },
+  {
+   "jjPrefix": "EIB",
+   "brandName": "Eibach Springs",
+   "handle": "eibach-springs",
+   "skuPrefixes": [
+    "DMWF_"
+   ]
+  },
+  {
+   "jjPrefix": "EGR",
+   "brandName": "EGR",
+   "handle": "egr",
+   "skuPrefixes": [
+    "BDVK_"
+   ]
+  },
+  {
+   "jjPrefix": "EXT",
+   "brandName": "Extang",
+   "handle": "extang",
+   "skuPrefixes": [
+    "BBQL_"
+   ]
+  },
+  {
+   "jjPrefix": "FBF",
+   "brandName": "Fab Fours",
+   "handle": "fab-fours",
+   "skuPrefixes": [
+    "DKSN_"
+   ]
+  },
+  {
+   "jjPrefix": "FBT",
+   "brandName": "Fabtech",
+   "handle": "fabtech",
+   "skuPrefixes": [
+    "BKBN_"
+   ]
+  },
+  {
+   "jjPrefix": "F55",
+   "brandName": "Factor 55",
+   "handle": "factor-55",
+   "skuPrefixes": [
+    "GGBW_"
+   ]
+  },
+  {
+   "jjPrefix": "FIS",
+   "brandName": "Fishbone Offroad",
+   "handle": "fishbone-offroad",
+   "skuPrefixes": [
+    "HHPN_"
+   ]
+  },
+  {
+   "jjPrefix": "FLM",
+   "brandName": "FlowMaster",
+   "handle": "flowmaster",
+   "skuPrefixes": [
+    "BDXN_"
+   ]
+  },
+  {
+   "jjPrefix": "FOR",
+   "brandName": "Fuel Off-Road",
+   "handle": "fuel-off-road",
+   "skuPrefixes": [
+    "GLVV_"
+   ]
+  },
+  {
+   "jjPrefix": "GAT",
+   "brandName": "Gate King",
+   "handle": "gate-king",
+   "skuPrefixes": [
+    "HTRC_",
+    "GTK-"
+   ]
+  },
+  {
+   "jjPrefix": "GOR",
+   "brandName": "Go Rhino",
+   "handle": "go-rhino",
+   "skuPrefixes": [
+    "BBSP_",
+    "GOR"
+   ]
+  },
+  {
+   "jjPrefix": "HEL",
+   "brandName": "HELLA",
+   "handle": "hella",
+   "skuPrefixes": [
+    "BFDP_"
+   ]
+  },
+  {
+   "jjPrefix": "HIL",
+   "brandName": "Hi-Lift Jack",
+   "handle": "hi-lift-jack",
+   "skuPrefixes": [
+    "BJDH_"
+   ]
+  },
+  {
+   "jjPrefix": "HU",
+   "brandName": "Husky Liners",
+   "handle": "husky_liners",
+   "skuPrefixes": [
+    "BBVR_"
+   ]
+  },
+  {
+   "jjPrefix": "INJ",
+   "brandName": "INJEN",
+   "handle": "injen",
+   "skuPrefixes": [
+    "BKLD_"
+   ]
+  },
+  {
+   "jjPrefix": "K&N",
+   "brandName": "K&N",
+   "handle": "k-n",
+   "skuPrefixes": [
+    "BBWQ_"
+   ]
+  },
+  {
+   "jjPrefix": "LUV",
+   "brandName": "Luverne",
+   "handle": "luverne",
+   "skuPrefixes": [
+    "FTNF_"
+   ]
+  },
+  {
+   "jjPrefix": "MIS",
+   "brandName": "Mishimoto",
+   "handle": "mishimoto",
+   "skuPrefixes": [
+    "FLDS_",
+    "MIS"
+   ]
+  },
+  {
+   "jjPrefix": "MOO",
+   "brandName": "MOOG",
+   "handle": "moog",
+   "skuPrefixes": [
+    "BCCH_",
+    "FLLJ_",
+    "MOH"
+   ]
+  },
+  {
+   "jjPrefix": "NFB",
+   "brandName": "N-Fab",
+   "handle": "n-fab",
+   "skuPrefixes": [
+    "BKES_",
+    "NFA"
+   ]
+  },
+  {
+   "jjPrefix": "NOC",
+   "brandName": "NOCO",
+   "handle": "noco",
+   "skuPrefixes": [
+    "BFPN_"
+   ]
+  },
+  {
+   "jjPrefix": "ORL",
+   "brandName": "Oracle Lighting",
+   "handle": "oracle-lighting",
+   "skuPrefixes": [
+    "FQCV_"
+   ]
+  },
+  {
+   "jjPrefix": "OVS",
+   "brandName": "Overland Vehicle Systems",
+   "handle": "overland-vehicle-systems",
+   "skuPrefixes": [
+    "HYDZ_"
+   ]
+  },
+  {
+   "jjPrefix": "PAR",
+   "brandName": "Paramount Automotive",
+   "handle": "paramount-automotive",
+   "skuPrefixes": [
+    "GHKJ_"
+   ]
+  },
+  {
+   "jjPrefix": "PED",
+   "brandName": "Pedal Commander",
+   "handle": "pedal-commander",
+   "skuPrefixes": [
+    "GHQP_"
+   ]
+  },
+  {
+   "jjPrefix": "PCW",
+   "brandName": "PRO COMP Steel Wheels",
+   "handle": "pro-comp-steel-wheels",
+   "skuPrefixes": [
+    "FPWF_"
+   ]
+  },
+  {
+   "jjPrefix": "EXP",
+   "brandName": "PRO COMP Suspension",
+   "handle": "pro-comp-suspension",
+   "skuPrefixes": [
+    "DFCW_"
+   ]
+  },
+  {
+   "jjPrefix": "PCT",
+   "brandName": "Pro Comp Tires",
+   "handle": "pro-comp-tires",
+   "skuPrefixes": [
+    "BKBR_"
+   ]
+  },
+  {
+   "jjPrefix": "PUT",
+   "brandName": "Putco",
+   "handle": "putco",
+   "skuPrefixes": [
+    "BCJH_"
+   ]
+  },
+  {
+   "jjPrefix": "RNH",
+   "brandName": "Ranch Hand",
+   "handle": "ranch-hand",
+   "skuPrefixes": [
+    "FLDQ_"
+   ]
+  },
+  {
+   "jjPrefix": "RL",
+   "brandName": "ReadyLIFT",
+   "handle": "readylift",
+   "skuPrefixes": [
+    "BKMQ_",
+    "REA"
+   ]
+  },
+  {
+   "jjPrefix": "RHI",
+   "brandName": "Rhino-Rack",
+   "handle": "rhino-rack",
+   "skuPrefixes": [
+    "FCVT_"
+   ]
+  },
+  {
+   "jjPrefix": "RIG",
+   "brandName": "Rigid Industries",
+   "handle": "rigid-industries",
+   "skuPrefixes": [
+    "FLWB_"
+   ]
+  },
+  {
+   "jjPrefix": "ROT",
+   "brandName": "RotoPax",
+   "handle": "roto-pax",
+   "skuPrefixes": [
+    "GNJK_",
+    "RTO"
+   ]
+  },
+  {
+   "jjPrefix": "SB",
+   "brandName": "Smittybilt",
+   "handle": "smittybilt",
+   "skuPrefixes": [
+    "DSBP_"
+   ]
+  },
+  {
+   "jjPrefix": "SFX",
+   "brandName": "SpeedFX",
+   "handle": "speedfx",
+   "skuPrefixes": [
+    "DJGR_"
+   ]
+  },
+  {
+   "jjPrefix": "SC",
+   "brandName": "Superchips",
+   "handle": "superchips",
+   "skuPrefixes": [
+    "BGND_"
+   ]
+  },
+  {
+   "jjPrefix": "SUP",
+   "brandName": "Superlift",
+   "handle": "superlift",
+   "skuPrefixes": [
+    "BGFG_"
+   ]
+  },
+  {
+   "jjPrefix": "SUW",
+   "brandName": "Superwinch",
+   "handle": "superwinch",
+   "skuPrefixes": [
+    "BGFJ_"
+   ]
+  },
+  {
+   "jjPrefix": "TFX",
+   "brandName": "TrailFX",
+   "handle": "trailfx",
+   "skuPrefixes": [
+    "DXTX_"
+   ]
+  },
+  {
+   "jjPrefix": "TRX",
+   "brandName": "Truxedo",
+   "handle": "truxedo",
+   "skuPrefixes": [
+    "BKHI_"
+   ]
+  },
+  {
+   "jjPrefix": "UND",
+   "brandName": "Undercover",
+   "handle": "undercover",
+   "skuPrefixes": [
+    "BKFX_"
+   ]
+  },
+  {
+   "jjPrefix": "WAR",
+   "brandName": "WARN",
+   "handle": "warn",
+   "skuPrefixes": [
+    "BCSQ_"
+   ]
+  },
+  {
+   "jjPrefix": "BAK",
+   "brandName": "Bak Industries",
+   "handle": "bak-industries",
+   "skuPrefixes": [
+    "BKDA_"
+   ]
+  },
+  {
+   "jjPrefix": "ATM",
+   "brandName": "Auto Meter",
+   "handle": "autometer",
+   "skuPrefixes": [
+    "BDHZ_"
+   ]
+  }
+ ]
+}
