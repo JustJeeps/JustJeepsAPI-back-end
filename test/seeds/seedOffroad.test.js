@@ -26,6 +26,7 @@ const vendorsPrefix = [
 const products = [
 	{ sku: 'ARB-BP5160034R', searchable_sku: 'BP5160034R', status: 1, jj_prefix: 'ARB' },
 	{ sku: 'ARB-3500010', searchable_sku: '3500010', status: 1, jj_prefix: 'ARB' },
+	{ sku: 'YUK-YA-D44', searchable_sku: 'YA D44', status: 1, jj_prefix: 'YUK' },
 ];
 const listing = (id, sku, vendor, price, available = true) => ({ id, handle: `arb-${id}`, vendor, variants: [{ id: id * 10, sku, price, available }] });
 const ROUTES = {
@@ -34,10 +35,13 @@ const ROUTES = {
 		listing(1, 'ARBBP5160034R', 'ARB', '1038.95'), listing(2, 'ARBBP5160034R', 'ARB', '999.00', false),
 		listing(3, '3500010', 'ARB', '120.00'), listing(4, 'ARB9999999', 'ARB', '10.00'),
 	] },
+	'/collections/jeep-wrangler/products.json?page=1': { products: [
+		listing(5, 'YUKYA-D44', 'Yukon Gear & Axle', '410.00'), listing(1, 'ARBBP5160034R', 'ARB', '1038.95'), listing(6, 'PRP1', 'PRP Seats', '99.00'),
+	] },
 };
 const json = (body) => ({ status: 200, headers: new Headers({ 'content-type': 'application/json' }), text: async () => JSON.stringify(body) });
 
-function setup({ argv = [], competitor = { id: 12, name: 'Off-Road.ca' }, answer = null } = {}) {
+function setup({ argv = [], competitor = { id: 12, name: 'Off-Road.ca' }, answer = null, mixed = null } = {}) {
 	const out = { logs: [], files: {}, sql: [], findFirst: [], created: [], startRun: [], lock: [], urls: [], sleeps: [], headers: [] };
 	const logger = { info: (m) => out.logs.push(m), warn: (m) => out.logs.push(m), error: (m) => out.logs.push(m) };
 	const config = getOffroadConfig(env);
@@ -68,10 +72,10 @@ function setup({ argv = [], competitor = { id: 12, name: 'Off-Road.ca' }, answer
 		argv, env, logger, now: () => CLOCK, baseUrl: config.baseUrl, brands, filterBrands, snapshotFileName, buildReportCsv, snapshotDir: '/snap', latestSnapshotName,
 		validateSnapshot: (p) => validateSnapshot(p, { now: () => CLOCK, maxAgeHours: 72, maxPrice: config.maxPrice, thresholds: config.thresholds }),
 		readFile: (f) => out.files[f], writeFile: (f, body) => { out.files[f] = body; },
-		collect: ({ brands: selected, runId, sample }) => createCollector(OFFROAD_PROFILE)({ fetch, config, brands: selected, runId, logger, sample, sleep, random: () => 0, now: () => CLOCK }),
+		collect: ({ brands: selected, runId, sample }) => createCollector(OFFROAD_PROFILE)({ fetch, config, brands: selected, runId, logger, sample, mixed, sleep, random: () => 0, now: () => CLOCK }),
 		getPrisma: () => { opened += 1; return prisma; },
 		startRun: async (feed, opts) => { out.startRun.push([feed, opts]); return { id: 88, finish: async () => {} }; },
-		ingest: (input) => createShopifyIngest(OFFROAD_PROFILE)({ ...input, brands, thresholds: config.thresholds, logger }),
+		ingest: (input) => createShopifyIngest(OFFROAD_PROFILE)({ ...input, brands: mixed ? mixed.matchBrands : brands, thresholds: config.thresholds, logger }),
 		archive: async (input) => ({ archived: false, reason: 'test', input }),
 		leaseMinutes: 135,
 		lock: { acquire: async (feed) => { out.lock.push(feed); return true; }, release: async (feed) => { out.lock.push(`release ${feed}`); } },
@@ -200,4 +204,38 @@ test('with no brand mapped, a run by hand is refused before the lock and the sto
 	assert.match(noBrandsMessage([], ['--dry-run']), /^OFFROAD_NO_BRANDS: /);
 	assert.strictEqual(noBrandsMessage([], ['--from-snapshot', 'x.json.gz']), null);
 	assert.strictEqual(noBrandsMessage([{ jjPrefix: 'ARB' }], []), null);
+});
+
+test('the Jeep collections add brands without a collection of their own, by the reviewed vendor table', async () => {
+	const { buildOffroadMixed } = require('../../lib/competitors/offroad/mixed');
+	const { brands } = setup();
+	const mixed = buildOffroadMixed(brands, {
+		vendorsPrefix,
+		vendors: { ARB: { jjPrefix: 'ARB', skuPrefixes: ['ARB'] }, 'YUKON GEAR & AXLE': { jjPrefix: 'YUK', skuPrefixes: ['YUK'] } },
+		collections: ['jeep-wrangler'],
+	});
+	const { deps, out } = setup({ mixed });
+	const result = await runSeedOffroad(deps);
+	assert.strictEqual(result.exitCode, 0);
+	const written = JSON.parse(out.sql.find((q) => q.sql.includes('UPDATE')).params[1]);
+	assert.deepStrictEqual(written.map((r) => [r.product_sku, r.competitor_sku, r.competitor_price]), [
+		['ARB-BP5160034R', 'ARBBP5160034R', 1038.95],
+		['ARB-3500010', '3500010', 120],
+		['YUK-YA-D44', 'YUKYA-D44', 410],
+	], 'the ARB product seen in both places is one row; PRP Seats is not ours');
+	assert.ok(out.logs.some((l) => /mixed jeep-wrangler: ok pages=1 products=3 items=2 unassigned=1/.test(l)));
+});
+
+test('the Jeep collections are on by default, can be turned off, and discovery never writes', () => {
+	const { mixedOf, discoveryMessage } = require('../../prisma/seeds/seed-individual/seed-offroad');
+	const on = mixedOf({}, vendorsPrefix)([]);
+	assert.ok(on.collections.length > 60 && on.collections[0] === 'jeep-wrangler-aftermarket-performance-upgrade-parts');
+	assert.strictEqual(on.assign('Yukon Gear & Axle'), null, 'not in the reviewed table, not guessed');
+	assert.strictEqual(on.assign('rough country'), 'RC');
+	assert.strictEqual(mixedOf({ OFFROAD_MIXED_COLLECTIONS: 'false' }, vendorsPrefix), null);
+	const discovery = mixedOf({ OFFROAD_VENDOR_DISCOVERY: 'true' }, [...vendorsPrefix, { jj_prefix: 'YUK', brand_name: 'Yukon' }])([]);
+	assert.strictEqual(discovery.assign('Yukon Gear & Axle'), 'YUK');
+	assert.match(discoveryMessage({ OFFROAD_VENDOR_DISCOVERY: 'true' }, ['--dry-run']), /^OFFROAD_DISCOVERY_WRITE: /);
+	assert.strictEqual(discoveryMessage({ OFFROAD_VENDOR_DISCOVERY: 'true' }, ['--collect-only']), null);
+	assert.strictEqual(discoveryMessage({}, []), null);
 });
