@@ -79,6 +79,12 @@ const niagaraSeedSchedule = process.env.CRON_SEED_NIAGARA_SCHEDULE || '13 4 * * 
 // is left out because the Magento attribute jobs hold the queue that day.
 const mytruckpointSeedEnabled = process.env.CRON_SEED_MYTRUCKPOINT_ENABLED === 'true';
 const mytruckpointSeedSchedule = process.env.CRON_SEED_MYTRUCKPOINT_SCHEDULE || '17 22 * * 1-6';
+// off-road.ca competitor prices (REQ-161, DD-024): Shopify collections, paced
+// 8 s apart because the store rate limits, capped at 105 minutes. Opt-in.
+// 20:23 starts after the 19:32 seed-all and ends before MyTruckPoint at 22:17
+// even at the cap; Sunday is left out for the Magento attribute jobs.
+const offroadSeedEnabled = process.env.CRON_SEED_OFFROAD_ENABLED === 'true';
+const offroadSeedSchedule = process.env.CRON_SEED_OFFROAD_SCHEDULE || '23 20 * * 1-6';
 const testCronEnabled = process.env.CRON_TEST_ENABLED === 'true';
 const testCronSchedule = process.env.CRON_TEST_SCHEDULE || '*/5 * * * *';
 const testCronCommand = process.env.CRON_TEST_COMMAND || 'seed-orders';
@@ -277,6 +283,14 @@ function getCronJobDefinitions({ includeDisabled = false } = {}) {
 			reportLogFile: 'prisma/seeds/logs/seed-mytruckpoint.log',
 		},
 		{
+			enabled: offroadSeedEnabled,
+			schedule: offroadSeedSchedule,
+			command: 'seed-offroad',
+			jobName: 'Off-Road.ca Competitor Prices',
+			logPrefix: 'Off-Road.ca competitor prices',
+			reportLogFile: 'prisma/seeds/logs/seed-offroad.log',
+		},
+		{
 			enabled: testCronEnabled,
 			schedule: testCronSchedule,
 			command: testCronCommand,
@@ -417,6 +431,8 @@ module.exports = {
 		niagaraSeedSchedule,
 		mytruckpointSeedEnabled,
 		mytruckpointSeedSchedule,
+		offroadSeedEnabled,
+		offroadSeedSchedule,
 		testCronEnabled,
 		testCronSchedule,
 		testCronCommand,

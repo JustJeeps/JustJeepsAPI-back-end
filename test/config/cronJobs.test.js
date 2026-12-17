@@ -10,6 +10,8 @@ const JRP_ENV_NAMES = [
 	'CRON_SEED_NIAGARA_SCHEDULE',
 	'CRON_SEED_MYTRUCKPOINT_ENABLED',
 	'CRON_SEED_MYTRUCKPOINT_SCHEDULE',
+	'CRON_SEED_OFFROAD_ENABLED',
+	'CRON_SEED_OFFROAD_SCHEDULE',
 ];
 
 // config/cron-jobs.js reads env at load, so each case loads a fresh copy.
@@ -74,6 +76,20 @@ test('the MyTruckPoint cron is born off, evenings Monday to Saturday, and turns 
 	assert.strictEqual(on.enabled, true);
 	assert.strictEqual(on.schedule, '17 22 * * 1,3,5');
 	assert.strictEqual(findJob(loadCronJobs({ CRON_SEED_MYTRUCKPOINT_ENABLED: 'yes' }), 'seed-mytruckpoint').enabled, false);
+});
+
+test('the off-road.ca cron is born off, at 20:23 Monday to Saturday, and turns on only with true', () => {
+	const off = findJob(loadCronJobs({}), 'seed-offroad');
+	assert.strictEqual(off.enabled, false);
+	assert.strictEqual(off.schedule, '23 20 * * 1-6');
+	assert.strictEqual(off.jobName, 'Off-Road.ca Competitor Prices');
+	assert.strictEqual(off.reportLogFile, 'prisma/seeds/logs/seed-offroad.log');
+	assert.ok(!loadCronJobs({}).getCronJobDefinitions().some((job) => job.command === 'seed-offroad'));
+
+	const on = findJob(loadCronJobs({ CRON_SEED_OFFROAD_ENABLED: 'true', CRON_SEED_OFFROAD_SCHEDULE: '23 20 * * 2' }), 'seed-offroad');
+	assert.strictEqual(on.enabled, true);
+	assert.strictEqual(on.schedule, '23 20 * * 2');
+	assert.strictEqual(findJob(loadCronJobs({ CRON_SEED_OFFROAD_ENABLED: 'yes' }), 'seed-offroad').enabled, false);
 });
 
 test('the Niagara Jeeps cron is born off, at 04:13, and turns on only with true', () => {
