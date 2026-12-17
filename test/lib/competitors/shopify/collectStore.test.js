@@ -73,6 +73,7 @@ test('mixed collections give each product to our brand by its vendor and count t
 	const { payload } = await collectY({ fetch, config, brands: [], logger: { ...quiet, info: (m) => lines.push(m) }, sleep: async () => {}, random: () => 0, mixed: { collections: ['jeep-wrangler', 'jeep-cj7'], assign } });
 	assert.deepStrictEqual(payload.items.map((i) => `${i.jjPrefix} ${i.competitorSku} ${i.handle}`), ['YUK YUK1 jeep-wrangler', 'RKJ RKJ9 jeep-wrangler', 'YUK YUK4 jeep-cj7']);
 	assert.deepStrictEqual(payload.mixedStats.map((m) => [m.handle, m.status, m.products, m.items, m.unassigned]), [['jeep-wrangler', 'ok', 3, 2, 1], ['jeep-cj7', 'ok', 1, 1, 0]]);
+	assert.deepStrictEqual(payload.mixedStats[0].unassignedVendors, { Nobody: 1 });
 	assert.strictEqual(payload.collection.mixedPlanned, 2);
 	assert.strictEqual(payload.collection.mixedFailed, 0);
 	assert.strictEqual(payload.collection.unassignedCount, 1);
