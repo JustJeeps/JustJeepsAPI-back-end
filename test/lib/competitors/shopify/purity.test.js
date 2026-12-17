@@ -30,3 +30,12 @@ test('purityRule names the rule and refuses an unknown one', () => {
 	assert.strictEqual(purityRule('vendor'), vendorPurity);
 	assert.throws(() => purityRule('guess'), /unknown purity rule/);
 });
+
+test('vendor purity takes the foreign limit from the profile and still keeps only the brand', () => {
+	const items = [item('A', 'Rough Country'), item('B', 'ROUGH COUNTRY'), item('C', 'Fuel')];
+	const loose = vendorPurity(items, items.map((i) => i.vendor), null, { maxForeignShare: 0.5 });
+	assert.strictEqual(loose.impure, false);
+	assert.deepStrictEqual(loose.kept.map((i) => i.competitorSku), ['A', 'B']);
+	assert.strictEqual(loose.foreign, 1);
+	assert.strictEqual(vendorPurity(items, items.map((i) => i.vendor)).impure, true, 'the default stays 25%');
+});

@@ -60,3 +60,12 @@ test('the shared requester retries the store rate-limit code and logs with the s
 	assert.strictEqual(requester.stats().rateLimited, 1);
 	assert.match(warnings[0], /^\[shopx\] page 1: SHOPX_RATE_LIMITED/);
 });
+
+test('the foreign limit defaults to 25% and must be a share', () => {
+	const { defineStoreProfile: define } = require('../../../../lib/competitors/shopify/profile');
+	const base = { key: 'x', errorPrefix: 'X', shortName: 'X', competitor: { name: 'X' }, mapping: { handleField: 'a', prefixesField: 'b' } };
+	assert.strictEqual(define(base).maxForeignShare, 0.25);
+	assert.strictEqual(define({ ...base, maxForeignShare: 0.5 }).maxForeignShare, 0.5);
+	assert.throws(() => define({ ...base, maxForeignShare: 1 }), /between 0 and 1/);
+	assert.throws(() => define({ ...base, maxForeignShare: 0 }), /between 0 and 1/);
+});
