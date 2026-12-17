@@ -23,7 +23,10 @@ function snapshotFiles() {
 	};
 }
 
-function buildCompetitorDeps({ profile, argv, getConfig, getOfflineConfig, defaults, snapshotDir, vendorsPrefix }) {
+// mixed (DD-024, optional): (brands) => { collections, assign, matchBrands } for
+// a store that also reads collections of many brands; matchBrands adds the
+// prefixes of the brands found there. Without it nothing changes.
+function buildCompetitorDeps({ profile, argv, getConfig, getOfflineConfig, defaults, snapshotDir, vendorsPrefix, mixed: buildMixed = null }) {
 	const { createBrandReader } = require('../../lib/competitors/shopify/brands');
 	const { createCollector } = require('../../lib/competitors/shopify/collect');
 	const { createSnapshot } = require('../../lib/competitors/shopify/snapshot');
@@ -42,6 +45,8 @@ function buildCompetitorDeps({ profile, argv, getConfig, getOfflineConfig, defau
 	const offline = argv.some((a) => a.startsWith('--from-snapshot'));
 	const config = offline ? getOfflineConfig(process.env) : getConfig(process.env);
 	const brands = readBrands(vendorsPrefix);
+	const mixed = buildMixed ? buildMixed(brands) : null;
+	const matchBrands = mixed ? mixed.matchBrands : brands;
 	let prisma = null;
 
 	return {
@@ -54,7 +59,7 @@ function buildCompetitorDeps({ profile, argv, getConfig, getOfflineConfig, defau
 		writeFile,
 		latestSnapshotName,
 		collect: ({ brands: selected, runId, sample }) => collectStore({
-			fetch, config, brands: selected, runId, logger, sample, sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+			fetch, config, brands: selected, runId, logger, sample, mixed, sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 		}),
 		// Required lazily: --collect-only must never open the database.
 		getPrisma: () => {
@@ -62,7 +67,7 @@ function buildCompetitorDeps({ profile, argv, getConfig, getOfflineConfig, defau
 			return prisma;
 		},
 		startRun: (...a) => require('../../lib/ingest/ingestRun').startRun(...a),
-		ingest: (input) => require('./shopifyIngest').createShopifyIngest(profile)({ ...input, brands, thresholds: config.thresholds, logger }),
+		ingest: (input) => require('./shopifyIngest').createShopifyIngest(profile)({ ...input, brands: matchBrands, thresholds: config.thresholds, logger }),
 		archive: (input) => require('../logArchive/logArchiveService').createLogArchive({ logger }).archiveFile(input),
 		leaseMinutes: (config.maxRunMinutes || defaults.maxRunMinutes) + LOCK_MARGIN_MINUTES,
 		lock: {

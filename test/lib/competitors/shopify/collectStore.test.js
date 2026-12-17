@@ -56,3 +56,62 @@ test('a handle with an underscore is crawled as is and the store never sorts', a
 	assert.ok(calls.some((u) => u.startsWith('https://shopx.test/collections/afe_power/products.json?limit=250&page=1')));
 	assert.ok(calls.every((u) => !u.includes('sort_by') && !u.includes('+')));
 });
+
+const vendorProfile = defineStoreProfile({
+	key: 'shopy', errorPrefix: 'SHOPY', shortName: 'Shop Y', competitor: { name: 'Shop Y', website: 'https://shopy.test/' },
+	mapping: { handleField: 'shopy_code', prefixesField: 'shopy_sku_prefixes' }, purity: 'vendor',
+});
+const collectY = createCollector(vendorProfile);
+const assign = (vendor) => ({ YUKON: 'YUK', 'ROCK JOCK': 'RKJ' }[String(vendor).toUpperCase()] || null);
+
+test('mixed collections give each product to our brand by its vendor and count the rest', async () => {
+	const lines = [];
+	const { fetch } = site({
+		'/collections/jeep-wrangler/products.json?page=1': { products: [product(1, 'YUK1', 'Yukon'), product(2, 'RKJ9', 'Rock Jock'), product(3, 'X1', 'Nobody')] },
+		'/collections/jeep-cj7/products.json?page=1': { products: [product(1, 'YUK1', 'Yukon'), product(4, 'YUK4', 'YUKON')] },
+	});
+	const { payload } = await collectY({ fetch, config, brands: [], logger: { ...quiet, info: (m) => lines.push(m) }, sleep: async () => {}, random: () => 0, mixed: { collections: ['jeep-wrangler', 'jeep-cj7'], assign } });
+	assert.deepStrictEqual(payload.items.map((i) => `${i.jjPrefix} ${i.competitorSku} ${i.handle}`), ['YUK YUK1 jeep-wrangler', 'RKJ RKJ9 jeep-wrangler', 'YUK YUK4 jeep-cj7']);
+	assert.deepStrictEqual(payload.mixedStats.map((m) => [m.handle, m.status, m.products, m.items, m.unassigned]), [['jeep-wrangler', 'ok', 3, 2, 1], ['jeep-cj7', 'ok', 1, 1, 0]]);
+	assert.strictEqual(payload.collection.mixedPlanned, 2);
+	assert.strictEqual(payload.collection.mixedFailed, 0);
+	assert.strictEqual(payload.collection.unassignedCount, 1);
+	assert.strictEqual(payload.collection.duplicateCount, 0, 'a product seen in two collections is read once');
+	assert.ok(lines.some((l) => l === '[shopy] mixed jeep-wrangler: ok pages=1 products=3 items=2 unassigned=1'));
+});
+
+test('a mixed collection that fails gives up its products to a later one and is counted', async () => {
+	const fetch = async (url) => {
+		const { pathname } = new URL(url);
+		if (pathname === '/collections/dead/products.json') return { status: 404, headers: new Headers({ 'content-type': 'text/html' }), text: async () => 'nope' };
+		if (pathname === '/collections/alive/products.json') return json({ products: [product(1, 'YUK1', 'Yukon')] });
+		return json(pathname === '/collections.json' ? { collections: [] } : { products: [] });
+	};
+	const { payload } = await collectY({ fetch, config, brands: [], logger: quiet, sleep: async () => {}, random: () => 0, mixed: { collections: ['dead', 'alive'], assign } });
+	assert.deepStrictEqual(payload.mixedStats.map((m) => m.status), ['missing-handle', 'ok']);
+	assert.strictEqual(payload.collection.mixedFailed, 1);
+	assert.deepStrictEqual(payload.items.map((i) => i.competitorSku), ['YUK1']);
+});
+
+test('too many failed mixed collections stop the collect', async () => {
+	const fetch = async (url) => (new URL(url).pathname.endsWith('/products.json')
+		? { status: 404, headers: new Headers({ 'content-type': 'text/html' }), text: async () => 'nope' }
+		: json({ collections: [] }));
+	await assert.rejects(
+		collectY({ fetch, config, brands: [], logger: quiet, sleep: async () => {}, random: () => 0, mixed: { collections: ['a', 'b'], assign } }),
+		/2 of 2 mixed collections failed/,
+	);
+});
+
+test('a sample naming brands skips the mixed collections; a store without them keeps its payload keys', async () => {
+	const { fetch, calls } = site({
+		'/collections.json?page=1': { collections: [{ handle: 'yuk', products_count: 1 }] },
+		'/collections/yuk/products.json?page=1': { products: [product(1, 'YUK1', 'Yukon')] },
+	});
+	const sampled = await collectY({ fetch, config, brands: [{ jjPrefix: 'YUK', handle: 'yuk', skuPrefixes: [] }], logger: quiet, sleep: async () => {}, random: () => 0, sample: { brands: ['YUK'], maxPages: null }, mixed: { collections: ['jeep-wrangler'], assign } });
+	assert.deepStrictEqual(sampled.payload.mixedStats, []);
+	assert.ok(calls.every((u) => !u.includes('jeep-wrangler')));
+	const plain = await collectY({ fetch, config, brands: [{ jjPrefix: 'YUK', handle: 'yuk', skuPrefixes: [] }], logger: quiet, sleep: async () => {}, random: () => 0 });
+	assert.ok(!('mixedStats' in plain.payload));
+	assert.ok(!('mixedPlanned' in plain.payload.collection));
+});
