@@ -82,8 +82,10 @@ function main(argv = process.argv) {
 		Suggestion: g.suggestion,
 	}));
 	fs.writeFileSync(path.join(out, 'vendor-proposal.csv'), toCsv(Object.keys(rows[0] || { Vendor: '' }), rows));
+	// The vendor text comes from the store: every value is written as a JSON
+	// string literal, so no text of theirs can end the literal or the line.
 	const lines = groups.filter((g) => g.suggestion === 'add')
-		.map((g) => `\t'${g.vendor.replace(/'/g, "\\'")}': { jjPrefix: '${g.jjPrefix}', skuPrefixes: [${g.learned.prefixes.map((p) => `'${p}'`).join(', ')}] }, // ${g.learned.matchedWithPrefixes} of ${g.learned.total}`);
+		.map((g) => `\t${JSON.stringify(g.vendor)}: { jjPrefix: ${JSON.stringify(g.jjPrefix)}, skuPrefixes: ${JSON.stringify(g.learned.prefixes)} }, // ${g.learned.matchedWithPrefixes} of ${g.learned.total}`);
 	fs.writeFileSync(path.join(out, 'vendors-proposal.txt'), `${lines.join('\n')}\n`);
 	const unassigned = unassignedRows(payload.mixedStats);
 	fs.writeFileSync(path.join(out, 'unassigned-vendors.csv'), toCsv(['Vendor', 'Products'], unassigned));
