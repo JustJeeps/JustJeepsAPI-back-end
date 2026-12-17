@@ -49,3 +49,21 @@ test('discovery names a vendor only when exactly one of our brands has that name
 	assert.strictEqual(assign('FOX'), null, 'two of our brands are Fox');
 	assert.strictEqual(assign('Nobody'), null);
 });
+
+test('a replay keeps only reviewed vendors from the Jeep collections, and none when they are off', () => {
+	const { restrictToTable } = require('../../../../lib/competitors/offroad/mixed');
+	const vendors = { 'YUKON GEAR & AXLE': { jjPrefix: 'YUK', skuPrefixes: ['YUK'] } };
+	const collections = ['jeep-wrangler-aftermarket-performance-upgrade-parts'];
+	const jeep = collections[0];
+	const payload = { items: [
+		{ competitorSku: 'ARB1', jjPrefix: 'ARB', vendor: 'ARB', handle: 'arb' },
+		{ competitorSku: 'YUK1', jjPrefix: 'YUK', vendor: 'Yukon Gear & Axle', handle: jeep },
+		{ competitorSku: 'FOX1', jjPrefix: 'FOX', vendor: 'Fox', handle: jeep },
+		{ competitorSku: 'YUK2', jjPrefix: 'RKJ', vendor: 'Yukon Gear & Axle', handle: jeep },
+	] };
+	const on = restrictToTable(payload, { vendors, collections });
+	assert.deepStrictEqual(on.payload.items.map((i) => i.competitorSku), ['ARB1', 'YUK1']);
+	assert.strictEqual(on.dropped, 2);
+	const off = restrictToTable(payload, { vendors, collections, enabled: false });
+	assert.deepStrictEqual(off.payload.items.map((i) => i.competitorSku), ['ARB1']);
+});

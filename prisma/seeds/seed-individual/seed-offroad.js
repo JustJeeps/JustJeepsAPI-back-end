@@ -39,10 +39,21 @@ function buildDeps(argv, env = process.env) {
 	const { buildCompetitorDeps } = require('../../../services/competitors/shopifyCompetitorDeps');
 	const { getOffroadConfig, getOffroadOfflineConfig, DEFAULTS } = require('../../../config/offroad');
 	const vendorsPrefix = require('../hard-code_data/vendors_prefix');
-	return buildCompetitorDeps({
+	const deps = buildCompetitorDeps({
 		profile: OFFROAD_PROFILE, argv, getConfig: getOffroadConfig, getOfflineConfig: getOffroadOfflineConfig, defaults: DEFAULTS,
 		snapshotDir: SNAPSHOT_DIR, vendorsPrefix, mixed: mixedOf(env, vendorsPrefix),
 	});
+	return { ...deps, validateSnapshot: replayGuard(deps.validateSnapshot, env, deps.logger) };
+}
+
+// A replayed snapshot keeps only reviewed vendors from the Jeep collections.
+function replayGuard(validateSnapshot, env, logger) {
+	const { restrictToTable } = require('../../../lib/competitors/offroad/mixed');
+	return (payload) => {
+		const { payload: kept, dropped } = restrictToTable(validateSnapshot(payload), { enabled: env.OFFROAD_MIXED_COLLECTIONS !== 'false' });
+		if (dropped) logger.warn(`[offroad] replay: ${dropped} items of the Jeep collections are not in the reviewed vendor table and were left out`);
+		return kept;
+	};
 }
 
 // Discovery assigns vendors by name, unreviewed: it may only feed a snapshot
@@ -87,4 +98,4 @@ async function main() {
 }
 
 if (require.main === module) main();
-module.exports = { runSeedOffroad, parseArgs, lastFullRunRows, EXIT_PARTIAL, buildDeps, noBrandsMessage, discoveryMessage, mixedOf };
+module.exports = { runSeedOffroad, parseArgs, lastFullRunRows, EXIT_PARTIAL, buildDeps, noBrandsMessage, discoveryMessage, mixedOf, replayGuard };

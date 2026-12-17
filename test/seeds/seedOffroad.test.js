@@ -239,3 +239,22 @@ test('the Jeep collections are on by default, can be turned off, and discovery n
 	assert.strictEqual(discoveryMessage({ OFFROAD_VENDOR_DISCOVERY: 'true' }, ['--collect-only']), null);
 	assert.strictEqual(discoveryMessage({}, []), null);
 });
+
+test('replaying a discovery snapshot writes only the reviewed vendors of the Jeep collections', async () => {
+	const { replayGuard } = require('../../prisma/seeds/seed-individual/seed-offroad');
+	const { deps, out } = setup({ argv: ['--from-snapshot', '/snap/disc.json.gz'] });
+	const jeep = 'jeep-wrangler-aftermarket-performance-upgrade-parts';
+	const base = await (async () => {
+		const c = setup({ argv: ['--collect-only'] });
+		await runSeedOffroad(c.deps);
+		return JSON.parse(c.out.files['/snap/offroad-collect-2026-12-16T20-23-00-000Z.json.gz']);
+	})();
+	out.files['/snap/disc.json.gz'] = JSON.stringify({ ...base, items: [...base.items, { ...base.items[0], competitorSku: 'ARB-GUESSED', vendor: 'Unreviewed Name', handle: jeep }] });
+	const warned = [];
+	const guarded = { ...deps, validateSnapshot: replayGuard(deps.validateSnapshot, {}, { warn: (m) => warned.push(m) }) };
+	const result = await runSeedOffroad(guarded);
+	assert.strictEqual(result.exitCode, 0);
+	const written = JSON.parse(out.sql.find((q) => q.sql.includes('UPDATE')).params[1]);
+	assert.ok(written.every((r) => r.competitor_sku !== 'ARB-GUESSED'));
+	assert.match(warned[0], /1 items of the Jeep collections are not in the reviewed vendor table/);
+});
