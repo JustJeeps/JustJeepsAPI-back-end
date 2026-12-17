@@ -101,11 +101,16 @@ test('the request budget stops with exit 2 and the outputs; a rerun resumes from
 	t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
 	const first = await runDiscovery(t, { argv: ['--max-requests', '3'], dir });
 	assert.strictEqual(first.exitCode, 2);
-	assert.match(readJson(path.join(dir, 'discovery.json')).partial, /--max-requests 3/);
+	const partial = readJson(path.join(dir, 'discovery.json'));
+	assert.match(partial.partial, /--max-requests 3/);
+	assert.strictEqual(partial.notFound, null, 'brands not sampled yet are not reported as missing');
+	assert.match(fs.readFileSync(path.join(dir, 'proposal.txt'), 'utf8'), /^# PARTIAL/, 'a partial proposal says so on its first line');
 	const second = await runDiscovery(t, { dir });
 	assert.strictEqual(second.exitCode, undefined);
 	assert.ok(!second.requests.some((r) => first.requests.some((f) => f.url === r.url)), 'no request is repeated');
 	assert.strictEqual(readJson(path.join(dir, 'discovery.json')).partial, null);
+	assert.doesNotMatch(fs.readFileSync(path.join(dir, 'proposal.txt'), 'utf8'), /PARTIAL/);
+	assert.ok(!fs.readdirSync(path.join(dir, 'cache')).some((f) => f.endsWith('.tmp')), 'cache files are written whole');
 });
 
 test('a 429 on the gate stops the script with nothing written; an unknown flag is an error', async (t) => {

@@ -77,6 +77,13 @@ test('the decisions: empty, category, over the cap, mixed vendor, other vendor n
 	assert.deepStrictEqual(proposalLines(Object.values(byHandle)), ['FOR: tps_code: "generic", tps_sku_prefixes: ["DS_GGGG_"]']);
 });
 
+test('one handle proposed for two of our brands goes to review, even with no code to compare', () => {
+	const measures = { shared: measureSample([product('Gamma', 'G1858112'), product('Gamma', 'G1858113')], {}) };
+	const decided = decideAll([candidate('GAM', 'Gamma', 'shared'), candidate('GMA', 'Gamma', 'shared')], measures);
+	assert.deepStrictEqual(decided.map((d) => d.status), ['review', 'review']);
+	assert.match(decided[0].reason, /collection shared also proposed for GMA/);
+});
+
 test('one code on two brands, or one brand on two collections, goes to review', () => {
 	const measures = { a: measureSample([product('Alpha', 'ds_SAME_1')], {}), b: measureSample([product('Beta', 'ds_SAME_2')], {}), c: measureSample([product('Alpha', 'ds_CCCC_1')], {}) };
 	const decided = decideAll([candidate('ALP', 'Alpha', 'a'), candidate('BET', 'Beta', 'b'), candidate('ALP', 'Alpha', 'c')], measures);
