@@ -123,6 +123,34 @@ floors, cron on, front column).
 - 2026-12-17, production run 2942 from the same snapshot: `Off-Road.ca` id 8, 9,182 prices
   (Rough Country 8,789). Three prices equal the live site.
 
+## 7b. Version 2: starting from our SKUs (2026-12-17)
+
+Ricardo asked for coverage driven by the SKUs we sell, not by the brands that happen to have a
+collection on off-road.ca. Measured from production, read-only:
+
+- Product sitemaps: 60 files, 59,344 products; 28,824 belong to 74 brands we sell. The handle carries
+  the part number only for Rough Country, and `lastmod` is the same day on every product, so it can
+  not tell what changed.
+- Search by SKU (`/search/suggest.json`) returned nothing; `products.json` ignores a vendor filter;
+  the vendor listing page is about 24 products and 1 MB of HTML a page, with no SKU. Reading
+  `/products/<handle>.js` one by one is exact but about 600 products a night at our pace.
+- The Jeep model collections (`jeep-<model>-aftermarket-performance-upgrade-parts`, 69 with
+  products) hold about 9,900 product slots in 98 requests of 250, with SKU, price and vendor; a
+  750-product sample matched 246 of our active SKUs across about 30 brands.
+
+Design: the shared collector gained mixed collections (off unless a store passes them). Each product
+goes to one of our brands by its vendor text through a reviewed table, never guessed at night; a
+product is read once across collections; a failed collection counts toward `MIXED_FAILED_RATIO`.
+Discovery mode assigns by exact brand name to propose the table and is refused outside
+`--collect-only`. Niagara and MyTruckPoint pass no mixed collections and their goldens are
+unchanged. Out of reach: parts off-road.ca does not sell, and non-Jeep parts of brands without a
+collection of their own.
+
+Rollout: deploy with `OFFROAD_MIXED_COLLECTIONS=false`; after a normal night, a discovery collect in
+production, the vendor proposal, review, sandbox from that snapshot, then the table and
+`OFFROAD_MIXED_COLLECTIONS` on, `OFFROAD_MAX_RUN_MINUTES` raised for the extra requests, floors
+re-measured.
+
 ## 8. Open items
 
 ### Decided for deploy C (2026-12-17)

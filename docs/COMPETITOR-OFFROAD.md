@@ -12,6 +12,13 @@ vendor, matches them to our products of that brand (raw SKU first, then without 
 `offroad_sku_prefixes`), and writes `CompetitorProduct` rows for the competitor named `Off-Road.ca`
 (price and product link). It never deletes anything.
 
+It also reads the store's 69 Jeep vehicle collections (`lib/competitors/offroad/jeepCollections.js`,
+about 100 requests), where most brands without a collection of their own are listed. A product
+there is kept only when its vendor text is in the reviewed table `lib/competitors/offroad/vendors.js`
+(vendor -> our `jj_prefix` and the store's prefixes); any other vendor is counted as unassigned and
+listed in the snapshot (`mixedStats[].unassignedVendors`). `OFFROAD_MIXED_COLLECTIONS=false` turns
+the Jeep collections off.
+
 | Piece | Where |
 |---|---|
 | Config | `config/offroad.js` (`OFFROAD_*` env) |
@@ -70,6 +77,19 @@ Same codes as MyTruckPoint with the `OFFROAD_` prefix. The ones that matter most
    `vendors_prefix.js`. The file is kept by a colleague: add lines only and show the diff.
 4. `npm test` (the mapping test and the golden of the Niagara and MyTruckPoint brand lists), then a
    sample run in production: `npm run seed-offroad -- --dry-run --brands=<jj_prefix> --max-pages=1`.
+
+## Adding vendors from the Jeep collections
+
+1. In production, a discovery collect (reads the site, never opens the database):
+   `kamal app exec --reuse "sh -c 'OFFROAD_MIXED_COLLECTIONS=true OFFROAD_VENDOR_DISCOVERY=true npm run -s seed-offroad -- --collect-only'"`.
+   Discovery also keeps vendors named exactly like one of our brands; it is refused without
+   `--collect-only`. Copy the `offroad-collect-*.json.gz` it names.
+2. On a laptop: `node scripts/offroad-vendor-proposal.js --snapshot <file> --catalog <products.json> --out <dir>`.
+   Read `vendor-proposal.csv` (add: 3 matches or more; review; leave out), `vendors-proposal.txt`
+   (table lines) and `unassigned-vendors.csv` (vendors no rule gave to us, such as names spelled
+   differently from ours).
+3. Paste the approved lines into `vendors.js`, `npm test`, then a sandbox run from the same snapshot
+   before the deploy.
 
 ## Turning it off
 
