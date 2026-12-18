@@ -22,6 +22,8 @@ const { parse } = require('csv-parse/sync');
 const { priceForUsStore, auditLivePrice } = require('../lib/pricing/usQuadratecPrice');
 
 const SITE_KEEP = 0.85;
+const NOTICEABLY_ABOVE = 1.01; // more than 1% over Quadratec, not just cents from .95 rounding
+const customerPaysLive = (basePrice) => Math.round(basePrice * SITE_KEEP * 100) / 100;
 
 function parseArgs(argv) {
 	const args = {};
@@ -84,7 +86,13 @@ function evaluate(scope, dealer, live) {
 function summarize(rows) {
 	const priced = rows.filter((row) => !row.next.skip && Number.isFinite(row.livePrice));
 	const aboveToday = (customerPrice, row) => customerPrice >= row.next.benchmark;
-	const liveAbove = priced.filter((row) => aboveToday(row.livePrice * SITE_KEEP, row));
+	const liveAbove = priced.filter((row) => aboveToday(customerPaysLive(row.livePrice), row));
+	// Why each live price is above Quadratec today.
+	const liveAboveWhy = liveAbove.map((row) => {
+		if (row.next.onSale) return { why: 'quadratec_sale' };
+		if (Math.abs(row.livePrice - row.legacy.basePrice) >= 0.01) return { why: 'old_price_from_october' };
+		return { why: 'profit_floor_or_min_price' };
+	});
 	const legacyAbove = priced.filter((row) => aboveToday(row.legacy.customerPrice, row));
 	const nextAbove = priced.filter((row) => row.next.aboveBenchmark);
 	const changed = priced.filter((row) => Math.abs(row.next.basePrice - row.livePrice) >= 0.01);
@@ -107,10 +115,12 @@ function summarize(rows) {
 		onQuadratecSaleToday: priced.filter((row) => row.next.onSale).length,
 		aboveQuadratecToday: {
 			liveNow: liveAbove.length,
+			liveNowByCause: countBy(liveAboveWhy, 'why'),
 			ifWeOnlyRerunTheCurrentScript: legacyAbove.length,
 			withNewRule: nextAbove.length,
 			withNewRuleByReason: countBy(nextAbove.map((row) => row.next), 'reason'),
 			withNewRuleAndMapRespected: priced.filter((row) => row.strictMap.aboveBenchmark).length,
+			withNewRuleAndMapRespectedMoreThan1Pct: priced.filter((row) => row.strictMap.customerPrice > row.next.benchmark * NOTICEABLY_ABOVE).length,
 		},
 		priceChangesVsLive: {
 			changed: changed.length,
@@ -126,22 +136,28 @@ function summarize(rows) {
 			under15PctNewRule: nextMargins.filter((m) => m < 15 - 0.01).length,
 		},
 		belowMap: {
-			liveNow: priced.filter((row) => belowMap(row.livePrice * SITE_KEEP, row)).length,
+			liveNow: priced.filter((row) => belowMap(customerPaysLive(row.livePrice), row)).length,
 			withNewRule: priced.filter((row) => belowMap(row.next.customerPrice, row)).length,
 		},
 		dailyCheck: countBy(rows.map((row) => row.audit), 'status'),
 		dailyCheckDriftAboveQuadratec: rows.filter((row) => row.audit.liveAboveBenchmark).length,
+		suspectDailyCost: rows.filter((row) => row.next.suspectDailyCost).length,
 	};
 }
 
-function churn(scope, dealerBefore, dealerAfter) {
-	let changed = 0;
+// Day-to-day view: prices that change, and sale flags seen on one day or both.
+function compareDays(scope, dealerBefore, dealerAfter) {
+	const result = { pricesChanging: 0, onSaleBothDays: 0, onSaleOnlyLaterDay: 0, onSaleOnlyEarlierDay: 0 };
 	for (const product of scope) {
 		const before = priceForUsStore(inputFor(product, dealerBefore));
 		const after = priceForUsStore(inputFor(product, dealerAfter));
-		if (!before.skip && !after.skip && Math.abs(before.basePrice - after.basePrice) >= 0.01) changed += 1;
+		if (before.skip || after.skip) continue;
+		if (Math.abs(before.basePrice - after.basePrice) >= 0.01) result.pricesChanging += 1;
+		if (before.onSale && after.onSale) result.onSaleBothDays += 1;
+		else if (after.onSale) result.onSaleOnlyLaterDay += 1;
+		else if (before.onSale) result.onSaleOnlyEarlierDay += 1;
 	}
-	return changed;
+	return result;
 }
 
 function writeCsv(file, rows) {
@@ -149,7 +165,7 @@ function writeCsv(file, rows) {
 	const lines = rows.map((row) => [
 		row.sku, `"${String(row.brand || '').replace(/"/g, '""')}"`,
 		row.input.regularPrice ?? '', row.next.benchmark ?? '', row.next.onSale ? 'yes' : 'no',
-		Number.isFinite(row.livePrice) ? (row.livePrice * SITE_KEEP).toFixed(2) : '',
+		Number.isFinite(row.livePrice) ? customerPaysLive(row.livePrice).toFixed(2) : '',
 		row.next.customerPrice ?? '', row.next.reason, row.next.marginPct ?? '', row.audit.status,
 	].join(','));
 	fs.writeFileSync(file, `${header}\n${lines.join('\n')}\n`);
@@ -162,7 +178,7 @@ function main() {
 	const live = JSON.parse(fs.readFileSync(args.live, 'utf8'));
 	const rows = evaluate(scope, dealer, live);
 	const report = summarize(rows);
-	if (args['dealer-before']) report.pricesChangingBetweenTheTwoDailyFiles = churn(scope, loadDealer(args['dealer-before']), dealer);
+	if (args['dealer-before']) report.betweenTheTwoDailyFiles = compareDays(scope, loadDealer(args['dealer-before']), dealer);
 	const sample = (sku) => rows.find((row) => row.sku === sku);
 	const jerry = sample('CVR-12056-2004');
 	if (jerry) report.jerryBumper = { live: jerry.livePrice, legacy: jerry.legacy, next: jerry.next, audit: jerry.audit };
