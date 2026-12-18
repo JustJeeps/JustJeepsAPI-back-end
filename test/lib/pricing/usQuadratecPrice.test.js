@@ -112,3 +112,45 @@ test('auditLivePrice flags drift and price above the benchmark', () => {
 	assert.strictEqual(drift.liveAboveBenchmark, true);
 	assert.strictEqual(auditLivePrice(null, expected).status, 'missing_live_price');
 });
+
+// Review fixes (2026-12-18): parity edge cases with the legacy script and
+// guards against bad daily-file values.
+
+test('legacy parity: margin is rounded to 4 decimals before the 15% check', () => {
+	// Legacy rounds 0.14997 to 0.1500 and keeps 38.95.
+	const result = priceForUsStore({ regularPrice: 34.97, regularCost: 28.79, currentCost: null, map: null }, { followSales: false });
+	assert.strictEqual(result.basePrice, 38.95);
+});
+
+test('legacy parity: a retail so small the rule gives zero is skipped', () => {
+	const result = priceForUsStore({ regularPrice: 0.29, regularCost: 0.28, currentCost: null, map: null }, { followSales: false });
+	assert.deepStrictEqual(result, { skip: true, reason: 'invalid_price' });
+});
+
+test('numbers sent as text are read as numbers', () => {
+	const result = priceForUsStore({ regularPrice: '619.99', regularCost: '433.99', currentCost: '325.49', map: '619.99' });
+	assert.strictEqual(result.basePrice, 519.95);
+});
+
+test('a daily cost below 40% of the regular cost is suspect, not a sale', () => {
+	const result = priceForUsStore({ ...JERRY_BUMPER, currentCost: 0.5 });
+	assert.strictEqual(result.onSale, false);
+	assert.strictEqual(result.suspectDailyCost, true);
+	assert.strictEqual(result.basePrice, 692.95);
+});
+
+test('a cost drop of exactly the threshold is not a sale', () => {
+	const result = quadratecBenchmark({ regularPrice: 100, regularCost: 100, currentCost: 98 });
+	assert.strictEqual(result.onSale, false);
+});
+
+test('retail equal to cost keeps the legacy markup even during a sale', () => {
+	const result = priceForUsStore({ regularPrice: 50, regularCost: 50, currentCost: 40, map: null });
+	assert.strictEqual(result.reason, 'retail_equals_cost');
+});
+
+test('MAP is applied after the margin floor and before the minimum price', () => {
+	const result = priceForUsStore({ regularPrice: 100, regularCost: 90, currentCost: 90, map: 110 }, { respectMap: true });
+	assert.strictEqual(result.reason, 'map');
+	assert.ok(result.customerPrice >= 110);
+});
