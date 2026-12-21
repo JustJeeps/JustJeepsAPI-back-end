@@ -47,8 +47,11 @@ Same page-store collector as DD-028, new reader (`lib/competitors/wco`).
   A priced product with no part number in its handle is invalid and listed in the log.
 - **One variant only:** a product with several variants is left out and counted (none today).
 - **Purity:** by vendor text. Foreign over 25% drops the brand.
-- **A failed product** costs only its row (the canary judges the share of failed requests, 10%);
-  **a failed vendor page** drops the brand.
+- **A failed product** costs only its row, but it is never silent: the brand is marked `short`, `failedReads`
+  is in the snapshot and the run logs it. The canary stops the run when more than 3% of the requests fail
+  (only 14 products carry a price, so a failed read can drop a priced row). **A failed vendor page**, or a
+  run over its request or time budget, drops the brand and fails the run (exit 1, nothing written).
+- **A vendor with more pages than the cap** is reported as `page-cap`.
 - **Never deletes.**
 
 ## 3. Decisions and honest limits

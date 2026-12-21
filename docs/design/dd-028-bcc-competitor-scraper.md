@@ -51,7 +51,9 @@ the runner are the shared ones. Only the reading of the store is new (`lib/compe
 ## 3. Decisions
 
 - Floors `BCC_MIN_ITEMS` (8) and `BCC_MIN_MATCHED` (3) are provisional: set them to about 80% of the first real run.
-- `maxInvalidRatio` 10%. A range is not an invalid listing.
+- `maxInvalidRatio` 25%: only about 16 listings have a single price, so two odd cards must not fail every night. A range is not an invalid listing.
+- A run over its request or time budget fails (exit 1, nothing written): there is no partial run for this store.
+- A search with more pages than the cap is reported as `page-cap`.
 - Cron slot `12 21 * * 1-6`, born off.
 
 ## 4. Rollout
