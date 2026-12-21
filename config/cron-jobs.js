@@ -99,6 +99,11 @@ const tpsSeedSchedule = process.env.CRON_SEED_TPS_SCHEDULE || '11 23 * * 1-6';
 // report and MyTruckPoint (22:17). Opt-in: off until the first real run.
 const fwfSeedEnabled = process.env.CRON_SEED_FWF_ENABLED === 'true';
 const fwfSeedSchedule = process.env.CRON_SEED_FWF_SCHEDULE || '7 21 * * 1-6';
+// Big Country Customs competitor prices (REQ-239, DD-028): the MetalCloak
+// search, 2 or 3 paced requests. 21:12, five minutes after Four Wheel Freedom.
+// Opt-in: off until the first real run.
+const bccSeedEnabled = process.env.CRON_SEED_BCC_ENABLED === 'true';
+const bccSeedSchedule = process.env.CRON_SEED_BCC_SCHEDULE || '12 21 * * 1-6';
 const testCronEnabled = process.env.CRON_TEST_ENABLED === 'true';
 const testCronSchedule = process.env.CRON_TEST_SCHEDULE || '*/5 * * * *';
 const testCronCommand = process.env.CRON_TEST_COMMAND || 'seed-orders';
@@ -321,6 +326,14 @@ function getCronJobDefinitions({ includeDisabled = false } = {}) {
 			reportLogFile: 'prisma/seeds/logs/seed-fwf.log',
 		},
 		{
+			enabled: bccSeedEnabled,
+			schedule: bccSeedSchedule,
+			command: 'seed-bcc',
+			jobName: 'Big Country Customs Competitor Prices',
+			logPrefix: 'Big Country Customs competitor prices',
+			reportLogFile: 'prisma/seeds/logs/seed-bcc.log',
+		},
+		{
 			enabled: testCronEnabled,
 			schedule: testCronSchedule,
 			command: testCronCommand,
@@ -467,6 +480,8 @@ module.exports = {
 		tpsSeedSchedule,
 		fwfSeedEnabled,
 		fwfSeedSchedule,
+		bccSeedEnabled,
+		bccSeedSchedule,
 		testCronEnabled,
 		testCronSchedule,
 		testCronCommand,
