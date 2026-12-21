@@ -232,6 +232,12 @@ env:
     # 80% of what that run measured (16 single-price listings on 2026-12-21).
     CRON_SEED_BCC_ENABLED: "false"
     CRON_SEED_BCC_SCHEDULE: "12 21 * * 1-6"
+    # West Coast Off Roaders competitor prices (REQ-239, DD-029): born off. A run
+    # reads about 112 pages (10 to 12 minutes). Turn it on after the first real
+    # run, and set WCO_MIN_ITEMS / WCO_MIN_MATCHED to about 80% of what that run
+    # measured (14 priced listings of 108 on 2026-12-21).
+    CRON_SEED_WCO_ENABLED: "false"
+    CRON_SEED_WCO_SCHEDULE: "20 21 * * 1-6"
     # Stale delete floor, set from that run: a night that matches fewer than
     # 6000 still updates prices but refuses to delete anything.
     LOWRIDERS_MIN_MATCHED: "6000"

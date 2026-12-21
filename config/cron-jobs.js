@@ -104,6 +104,12 @@ const fwfSeedSchedule = process.env.CRON_SEED_FWF_SCHEDULE || '7 21 * * 1-6';
 // Opt-in: off until the first real run.
 const bccSeedEnabled = process.env.CRON_SEED_BCC_ENABLED === 'true';
 const bccSeedSchedule = process.env.CRON_SEED_BCC_SCHEDULE || '12 21 * * 1-6';
+// West Coast Off Roaders competitor prices (REQ-239, DD-029): the vendor pages
+// and the JSON of each MetalCloak product, about 112 paced requests, 10 to 12
+// minutes. 21:20 ends by about 21:35, before the 22:00 SKU status report and
+// MyTruckPoint (22:17). Opt-in: off until the first real run.
+const wcoSeedEnabled = process.env.CRON_SEED_WCO_ENABLED === 'true';
+const wcoSeedSchedule = process.env.CRON_SEED_WCO_SCHEDULE || '20 21 * * 1-6';
 const testCronEnabled = process.env.CRON_TEST_ENABLED === 'true';
 const testCronSchedule = process.env.CRON_TEST_SCHEDULE || '*/5 * * * *';
 const testCronCommand = process.env.CRON_TEST_COMMAND || 'seed-orders';
@@ -334,6 +340,14 @@ function getCronJobDefinitions({ includeDisabled = false } = {}) {
 			reportLogFile: 'prisma/seeds/logs/seed-bcc.log',
 		},
 		{
+			enabled: wcoSeedEnabled,
+			schedule: wcoSeedSchedule,
+			command: 'seed-wco',
+			jobName: 'West Coast Off Roaders Competitor Prices',
+			logPrefix: 'West Coast Off Roaders competitor prices',
+			reportLogFile: 'prisma/seeds/logs/seed-wco.log',
+		},
+		{
 			enabled: testCronEnabled,
 			schedule: testCronSchedule,
 			command: testCronCommand,
@@ -482,6 +496,8 @@ module.exports = {
 		fwfSeedSchedule,
 		bccSeedEnabled,
 		bccSeedSchedule,
+		wcoSeedEnabled,
+		wcoSeedSchedule,
 		testCronEnabled,
 		testCronSchedule,
 		testCronCommand,
