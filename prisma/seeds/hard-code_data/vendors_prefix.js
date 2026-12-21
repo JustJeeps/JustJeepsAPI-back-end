@@ -5433,6 +5433,8 @@ module.exports = [
     vendors: "MetalCloak",
     // Four Wheel Freedom (REQ-239): Shopify collection, bare part numbers.
     fwf_code: "metalcloak",
+    // Big Country Customs (REQ-239): the term of its own search page.
+    bcc_code: "metalcloak",
     //keystone_code: "",
     //meyer_code: "",
     //quadratec_code: "",
