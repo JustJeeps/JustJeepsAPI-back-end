@@ -222,6 +222,11 @@ env:
     TPS_MIN_MATCHED: "10600"
     TPS_MAX_REQUESTS: "600"
     TPS_MAX_RUN_MINUTES: "70"
+    # Four Wheel Freedom competitor prices (REQ-239, DD-027): born off. Turn it on
+    # after the first real run, and set FWF_MIN_ITEMS / FWF_MIN_MATCHED to about
+    # 80% of what that run measured (42 listings on the site on 2026-12-21).
+    CRON_SEED_FWF_ENABLED: "false"
+    CRON_SEED_FWF_SCHEDULE: "7 21 * * 1-6"
     # Stale delete floor, set from that run: a night that matches fewer than
     # 6000 still updates prices but refuses to delete anything.
     LOWRIDERS_MIN_MATCHED: "6000"

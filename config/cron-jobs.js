@@ -93,6 +93,12 @@ const offroadSeedSchedule = process.env.CRON_SEED_OFFROAD_SCHEDULE || '23 20 * *
 // Sunday is left out for the Magento attribute jobs.
 const tpsSeedEnabled = process.env.CRON_SEED_TPS_ENABLED === 'true';
 const tpsSeedSchedule = process.env.CRON_SEED_TPS_SCHEDULE || '11 23 * * 1-6';
+// Four Wheel Freedom competitor prices (REQ-239, DD-027): only the MetalCloak
+// collection, about 3 paced requests, a minute or two. 21:07 sits after
+// Off-Road.ca (20:23, up to 30 minutes) and before the 22:00 SKU status
+// report and MyTruckPoint (22:17). Opt-in: off until the first real run.
+const fwfSeedEnabled = process.env.CRON_SEED_FWF_ENABLED === 'true';
+const fwfSeedSchedule = process.env.CRON_SEED_FWF_SCHEDULE || '7 21 * * 1-6';
 const testCronEnabled = process.env.CRON_TEST_ENABLED === 'true';
 const testCronSchedule = process.env.CRON_TEST_SCHEDULE || '*/5 * * * *';
 const testCronCommand = process.env.CRON_TEST_COMMAND || 'seed-orders';
@@ -307,6 +313,14 @@ function getCronJobDefinitions({ includeDisabled = false } = {}) {
 			reportLogFile: 'prisma/seeds/logs/seed-tps.log',
 		},
 		{
+			enabled: fwfSeedEnabled,
+			schedule: fwfSeedSchedule,
+			command: 'seed-fwf',
+			jobName: 'Four Wheel Freedom Competitor Prices',
+			logPrefix: 'Four Wheel Freedom competitor prices',
+			reportLogFile: 'prisma/seeds/logs/seed-fwf.log',
+		},
+		{
 			enabled: testCronEnabled,
 			schedule: testCronSchedule,
 			command: testCronCommand,
@@ -451,6 +465,8 @@ module.exports = {
 		offroadSeedSchedule,
 		tpsSeedEnabled,
 		tpsSeedSchedule,
+		fwfSeedEnabled,
+		fwfSeedSchedule,
 		testCronEnabled,
 		testCronSchedule,
 		testCronCommand,
