@@ -61,15 +61,16 @@ It is a sixth profile on the shared Shopify code (`lib/competitors/shopify`), wh
 - **Cron slot `7 21 * * 1-6`:** after off-road.ca (20:23, up to 30 min), before the 22:00 SKU status
   report and MyTruckPoint (22:17). Born off (`CRON_SEED_FWF_ENABLED: "false"`).
 
-## 4. The other two stores (measured, not built)
+## 4. The other two stores
 
-- **Big Country Customs:** not Shopify. Search page with 39 results over 2 pages; each product page has
-  JSON-LD with brand, price in CAD and SKU. Kits show a price range and a `*` in the SKU. Needs its own
-  collector (like Lowriders and TDOT).
-- **West Coast Off Roaders:** Shopify, but no MetalCloak collection. The vendor page
-  `/collections/vendors?q=MetalCloak` has 3 pages, about 100 products. In a sample of 7, 6 are priced
-  0.00 and the SKUs are internal numbers; the MetalCloak part number appears only in the address or the
-  title. Measure how many have a real price before building anything.
+Each has its own document, because neither is a plain Shopify brand collection. Both use the
+page-store collector (`lib/competitors/pageStore`), which produces the same payload as the Shopify
+collector and shares the snapshot check, the canaries, the ingest and the runner.
+
+- **Big Country Customs:** [dd-028](./dd-028-bcc-competitor-scraper.md). Custom store; the search
+  page of the brand has the sku and price on each card. Kits priced as a range are left out.
+- **West Coast Off Roaders:** [dd-029](./dd-029-wco-competitor-scraper.md). Shopify without a
+  MetalCloak collection; 14 of 108 products have a price, and the part number comes from the handle.
 
 ## 5. Rollout
 
