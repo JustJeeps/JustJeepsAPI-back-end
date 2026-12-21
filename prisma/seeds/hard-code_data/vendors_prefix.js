@@ -112,12 +112,12 @@ module.exports = [
   {
     jj_prefix: "ADC",
     brand_name: "Addco",
-    vendors: "Quadratec, Keystone",
+    vendors: "Quadratec", //no longer keystone 
     keystone_code: "A72",
     meyer_code: "",
     quadratec_code: "ADDCO",
     partsEngine_code: "-vp-addco-498.aspx",
-    keystone_code_site: "ADD",
+    // keystone_code_site: "ADD",
 
   },
   {

@@ -16,9 +16,35 @@ const STORE_ID_CAD = Number(process.env.CAD_STORE_ID || 0);
 const STORE_ID_CAD_MIRROR = Number(process.env.CAD_STORE_ID_MIRROR || 1);
 const MIN_FINAL_MARGIN = 0.2;
 const MIN_PRICE = 11.95;
+const DEFAULT_MAGENTO_REST_BASE_URL = 'https://justjeeps.com/rest/default/V1';
+
+function resolveMagentoRestBaseUrl() {
+  const configured = (
+    process.env.MAGENTO_BASE_URL ||
+    process.env.M2_BASE_URL_DEFAULT ||
+    process.env.M2_DEFAULT_BASE_URL ||
+    process.env.M2_BASE_URL ||
+    DEFAULT_MAGENTO_REST_BASE_URL
+  ).trim();
+
+  const base = configured || DEFAULT_MAGENTO_REST_BASE_URL;
+  const withoutTrailingSlash = base.replace(/\/+$/, '');
+
+  if (/\/rest\/[^/]+\/V1$/i.test(withoutTrailingSlash)) {
+    return withoutTrailingSlash.replace('https://www.justjeeps.com', 'https://justjeeps.com');
+  }
+
+  if (/\/rest\/V1$/i.test(withoutTrailingSlash)) {
+    return withoutTrailingSlash
+      .replace(/\/rest\/V1$/i, '/rest/default/V1')
+      .replace('https://www.justjeeps.com', 'https://justjeeps.com');
+  }
+
+  return `${withoutTrailingSlash.replace('https://www.justjeeps.com', 'https://justjeeps.com')}/rest/default/V1`;
+}
 
 const MAGENTO_CONFIG = {
-  baseURL: process.env.M2_BASE_URL_DEFAULT || 'https://www.justjeeps.com/rest/default/V1',
+  baseURL: resolveMagentoRestBaseUrl(),
   token: process.env.MAGENTO_KEY,
   timeout: Number(process.env.MAGENTO_TIMEOUT_MS || 15000),
 };
@@ -37,6 +63,13 @@ function isStingerOffRoadQuadratecEdgeCase(product, normalizedVendor) {
 
 function isSamePrice(a, b) {
   return Math.abs(Number(a) - Number(b)) < 0.00001;
+}
+
+function isAccessDeniedError(error) {
+  const status = error.response?.status;
+  const details = String(error.response?.data || error.message || '').toLowerCase();
+
+  return status === 403 || details.includes('cloudflare') || details.includes('sucuri website firewall') || details.includes('access denied');
 }
 
 async function fetchMagentoPriceBySku(sku) {
@@ -146,6 +179,8 @@ async function fetchMagentoBasePricesBySkus(skus) {
       bySku: new Map(),
       failedSkuSet: new Set(),
       failedBatches: 0,
+      accessDeniedBatches: 0,
+      lookupAccessDenied: false,
       errorSamples: [],
     };
   }
@@ -154,6 +189,7 @@ async function fetchMagentoBasePricesBySkus(skus) {
   const failedSkuSet = new Set();
   const errorSamples = [];
   let failedBatches = 0;
+  let accessDeniedBatches = 0;
 
   // Avoid oversized payloads that can fail in one shot for large catalogs.
   const lookupBatchSize = 500;
@@ -187,13 +223,16 @@ async function fetchMagentoBasePricesBySkus(skus) {
       }
     } catch (error) {
       failedBatches++;
+      if (isAccessDeniedError(error)) {
+        accessDeniedBatches++;
+      }
       for (const sku of batch) {
         failedSkuSet.add(sku);
       }
 
       if (errorSamples.length < 5) {
         const status = error.response?.status || 'ERR';
-        const details = String(error.response?.data?.message || error.message || 'unknown').slice(0, 180);
+        const details = String(error.response?.data?.message || error.response?.data || error.message || 'unknown').slice(0, 180);
         errorSamples.push({ status, details, batch_size: batch.length });
       }
     }
@@ -203,6 +242,8 @@ async function fetchMagentoBasePricesBySkus(skus) {
     bySku,
     failedSkuSet,
     failedBatches,
+    accessDeniedBatches,
+    lookupAccessDenied: failedBatches > 0 && accessDeniedBatches === failedBatches,
     errorSamples,
   };
 }
@@ -221,6 +262,8 @@ async function classifyRowsByMagentoPrice(rows, options = {}) {
       existenceUnknownCount: 0,
       missingInMagentoSamples: [],
       magentoLookupFailedBatches: 0,
+      magentoLookupAccessDeniedBatches: 0,
+      lookupAccessDenied: false,
       magentoLookupErrorSamples: [],
       comparisonSource: 'none',
     };
@@ -254,6 +297,8 @@ async function classifyRowsByMagentoPrice(rows, options = {}) {
       existenceUnknownCount: fallbackRows.length,
       missingInMagentoSamples: [],
       magentoLookupFailedBatches: 0,
+      magentoLookupAccessDeniedBatches: 0,
+      lookupAccessDenied: false,
       magentoLookupErrorSamples: [],
       comparisonSource: 'db-fallback',
     };
@@ -267,12 +312,15 @@ async function classifyRowsByMagentoPrice(rows, options = {}) {
   }));
 
   let unresolvedMagentoPriceCount = 0;
+  let lookupFatalError = null;
 
   try {
     const {
       bySku,
       failedSkuSet,
       failedBatches,
+      accessDeniedBatches,
+      lookupAccessDenied,
       errorSamples,
     } = await fetchMagentoBasePricesBySkus(outRows.map((row) => row.sku));
 
@@ -312,10 +360,13 @@ async function classifyRowsByMagentoPrice(rows, options = {}) {
       existenceUnknownCount,
       missingInMagentoSamples: missingSamples,
       magentoLookupFailedBatches: failedBatches,
+      magentoLookupAccessDeniedBatches: accessDeniedBatches,
+      lookupAccessDenied,
       magentoLookupErrorSamples: errorSamples,
       comparisonSource: failedBatches > 0 ? 'magento-partial' : 'magento',
     };
   } catch (error) {
+    lookupFatalError = error;
     unresolvedMagentoPriceCount = outRows.length;
     for (const row of outRows) {
       row.price_changed = true;
@@ -337,9 +388,11 @@ async function classifyRowsByMagentoPrice(rows, options = {}) {
     existenceUnknownCount: outRows.length,
     missingInMagentoSamples: [],
     magentoLookupFailedBatches: 1,
+    magentoLookupAccessDeniedBatches: isAccessDeniedError(lookupFatalError) ? 1 : 0,
+    lookupAccessDenied: isAccessDeniedError(lookupFatalError),
     magentoLookupErrorSamples: [{
-      status: error.response?.status || 'ERR',
-      details: String(error.response?.data?.message || error.message || 'unknown').slice(0, 180),
+      status: lookupFatalError?.response?.status || 'ERR',
+      details: String(lookupFatalError?.response?.data?.message || lookupFatalError?.message || 'unknown').slice(0, 180),
       batch_size: outRows.length,
     }],
     comparisonSource: 'magento-failed',
@@ -388,7 +441,7 @@ function toCadStorePrice(vendorCostCad, vendorCostUsd) {
   if (!Number.isFinite(costUsd) || costUsd <= 0) return null;
 
   // USD cost decides the markup tier, but markup is applied to CAD cost.
-  const markupMultiplier = costUsd < 100 ? 1.65 : 1.5;
+  const markupMultiplier = costUsd < 100 ? 1.50 : 1.4;
   const roundedWhole = Math.round((costCad * markupMultiplier) / 0.85);
   const finalPrice = roundedWhole - 0.05;
 
@@ -556,7 +609,7 @@ async function getQuadratecOnlyPriceRows(vendorName, limit = null, sku = null) {
       continue;
     }
 
-    if (result.markupMultiplier === 1.65) {
+    if (result.markupMultiplier === 1.50) {
       under100MarkupCount++;
     } else {
       over100MarkupCount++;
@@ -638,7 +691,7 @@ function chunk(array, size) {
 function printUsage() {
   console.log(`Update Magento CAD store base prices for products where vendors is ${DEFAULT_VENDOR_NAME} only.`);
   console.log('Formula:');
-  console.log('  - Tier decision uses vendor_cost_usd (<100 => 65%, >=100 => 50%)');
+  console.log('  - Tier decision uses vendor_cost_usd (<100 => 50%, >=100 => 40%)');
   if (DERIVE_USD_COST_FROM_CAD) {
     console.log(`  - If vendor_cost_usd is missing, derive USD cost from CAD cost / ${USD_TO_CAD_RATE}`);
   }
@@ -689,6 +742,7 @@ async function main() {
     console.log(`🔎 SKU filter: ${options.sku}`);
   }
   console.log('🧮 Formula: USD cost decides tier (65% or 50%), markup is applied to CAD cost, then /0.85, round, -0.05');
+  console.log(`🌐 Magento REST base: ${MAGENTO_CONFIG.baseURL}`);
   if (DERIVE_USD_COST_FROM_CAD) {
     console.log(`🧮 Missing USD cost fallback: vendor_cost / ${USD_TO_CAD_RATE}`);
   }
@@ -722,6 +776,8 @@ async function main() {
     existenceUnknownCount,
     missingInMagentoSamples,
     magentoLookupFailedBatches,
+    magentoLookupAccessDeniedBatches,
+    lookupAccessDenied,
     magentoLookupErrorSamples,
     comparisonSource,
   } = await classifyRowsByMagentoPrice(rows);
@@ -747,6 +803,9 @@ async function main() {
     }
     if (magentoLookupFailedBatches > 0) {
       console.log(`⚠️ Magento lookup failed batches: ${magentoLookupFailedBatches}`);
+      if (magentoLookupAccessDeniedBatches > 0) {
+        console.log(`⚠️ Magento lookup access-denied batches: ${magentoLookupAccessDeniedBatches}`);
+      }
       if (magentoLookupErrorSamples.length > 0) {
         console.log('⚠️ Magento lookup error samples:', magentoLookupErrorSamples);
       }
@@ -760,6 +819,9 @@ async function main() {
   }
   if (existenceUnknownCount > 0) {
     console.log(`⚠️ Magento existence unknown for ${existenceUnknownCount} SKU(s); those SKUs are still treated as changed`);
+  }
+  if (lookupAccessDenied && !options.dryRun) {
+    throw new Error('Magento access denied while reading base prices. Aborting before write step to avoid blind updates.');
   }
   console.log(`⚠️ Skipped (vendor mismatch): ${skippedVendorMismatch}`);
   console.log(`⚠️ Skipped (missing CAD or USD cost): ${skippedMissingCost}`);
@@ -798,9 +860,11 @@ async function main() {
   const batches = chunk(changedRows, options.batchSize);
   let sent = 0;
   let failedBatches = 0;
+  let aborted = false;
+  let abortReason = null;
   const liveUpdatedSamples = [];
 
-  for (let i = 0; i < batches.length; i++) {
+  for (let i = 0; i < batches.length && !aborted; i++) {
     const prices = [];
     for (const row of batches[i]) {
       prices.push({
@@ -839,6 +903,12 @@ async function main() {
       const status = error.response?.status || 'ERR';
       const details = JSON.stringify(error.response?.data || error.message).slice(0, 400);
       console.log(`❌ Batch ${i + 1}/${batches.length} failed | ${status} ${details}`);
+
+      if (isAccessDeniedError(error)) {
+        aborted = true;
+        abortReason = 'Aborted price batches after Magento/Cloudflare access denied response. Retry later or lower batch size/delay.';
+        console.log(`🛑 ${abortReason}`);
+      }
     }
 
     if (i + 1 < batches.length && options.delayMs > 0) {
@@ -853,6 +923,10 @@ async function main() {
   console.log(`   - Total unchanged skipped: ${unchangedRows.length}`);
   console.log(`   - Total sent: ${sent}`);
   console.log(`   - Failed batches: ${failedBatches}`);
+  console.log(`   - Aborted: ${aborted}`);
+  if (abortReason) {
+    console.log(`   - Abort reason: ${abortReason}`);
+  }
   console.log(`   - Elapsed: ${elapsedSeconds}s`);
 
   if (liveUpdatedSamples.length > 0) {
