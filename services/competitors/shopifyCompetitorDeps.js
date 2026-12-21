@@ -26,13 +26,16 @@ function snapshotFiles() {
 // mixed (DD-024, optional): (brands) => { collections, assign, matchBrands } for
 // a store that also reads collections of many brands; matchBrands adds the
 // prefixes of the brands found there. Without it nothing changes.
-function buildCompetitorDeps({ profile, argv, getConfig, getOfflineConfig, defaults, snapshotDir, vendorsPrefix, mixed: buildMixed = null }) {
+// collector (DD-027, optional): a store that is not a Shopify collection
+// (page-store collector). It takes the same options and returns the same
+// { payload, invalidSample }, so everything after the collect is unchanged.
+function buildCompetitorDeps({ profile, argv, getConfig, getOfflineConfig, defaults, snapshotDir, vendorsPrefix, mixed: buildMixed = null, collector = null }) {
 	const { createBrandReader } = require('../../lib/competitors/shopify/brands');
 	const { createCollector } = require('../../lib/competitors/shopify/collect');
 	const { createSnapshot } = require('../../lib/competitors/shopify/snapshot');
 	const { buildReportCsv } = require('../../lib/competitors/shopify/report');
 	const { readBrands, filterBrands } = createBrandReader(profile);
-	const collectStore = createCollector(profile);
+	const collectStore = collector || createCollector(profile);
 	const { snapshotFileName, validateSnapshot, latestSnapshotName } = createSnapshot(profile);
 	const { readFile, writeFile } = snapshotFiles();
 
