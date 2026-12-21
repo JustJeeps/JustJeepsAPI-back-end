@@ -48,10 +48,10 @@ const ROUTES = {
 };
 const html = (body) => ({ status: 200, headers: new Headers({ 'content-type': 'text/html; charset=utf-8' }), text: async () => body });
 
-function setup({ argv = [], competitor = { id: 21, name: 'Big Country Customs' }, answer = null } = {}) {
+function setup({ argv = [], competitor = { id: 21, name: 'Big Country Customs' }, answer = null, envExtra = {}, routes = ROUTES } = {}) {
 	const out = { logs: [], files: {}, sql: [], findFirst: [], created: [], startRun: [], lock: [], urls: [], sleeps: [], headers: [] };
 	const logger = { info: (m) => out.logs.push(m), warn: (m) => out.logs.push(m), error: (m) => out.logs.push(m) };
-	const config = getBccConfig(env);
+	const config = getBccConfig({ ...env, ...envExtra });
 	const { readBrands, filterBrands } = createBrandReader(BCC_PROFILE);
 	const brands = readBrands(vendorsPrefix);
 	const { snapshotFileName, validateSnapshot, latestSnapshotName } = createSnapshot(BCC_PROFILE);
@@ -59,7 +59,7 @@ function setup({ argv = [], competitor = { id: 21, name: 'Big Country Customs' }
 		out.urls.push(url);
 		out.headers.push(init.headers);
 		if (answer) return answer(url);
-		const route = ROUTES[url.slice(BASE.length)];
+		const route = routes[url.slice(BASE.length)];
 		return route ? html(route()) : { status: 404, headers: new Headers({ 'content-type': 'text/plain' }), text: async () => 'Not Found' };
 	};
 	let opened = 0;
@@ -77,7 +77,7 @@ function setup({ argv = [], competitor = { id: 21, name: 'Big Country Customs' }
 	const sleep = async (ms) => { out.sleeps.push(ms); };
 	const collector = createPageCollector(BCC_PROFILE, { readBrand });
 	const deps = {
-		argv, env, logger, now: () => CLOCK, baseUrl: config.baseUrl, brands, filterBrands, snapshotFileName, buildReportCsv, snapshotDir: '/snap', latestSnapshotName,
+		argv, env: { ...env, ...envExtra }, logger, now: () => CLOCK, baseUrl: config.baseUrl, brands, filterBrands, snapshotFileName, buildReportCsv, snapshotDir: '/snap', latestSnapshotName,
 		validateSnapshot: (p) => validateSnapshot(p, { now: () => CLOCK, maxAgeHours: 72, maxPrice: config.maxPrice, thresholds: config.thresholds }),
 		readFile: (f) => out.files[f], writeFile: (f, body) => { out.files[f] = body; },
 		collect: ({ brands: selected, runId, sample }) => collector({ fetch, config, brands: selected, runId, logger, sample, sleep, random: () => 0, now: () => CLOCK }),
@@ -189,6 +189,34 @@ test('a failed second page drops the brand: no partial price list is written', a
 	const result = await runSeedBcc(deps);
 	assert.strictEqual(result.exitCode, 1);
 	assert.deepStrictEqual(out.sql, []);
+});
+
+test('a card with no SKU is invalid and reported, the run goes on', async () => {
+	const noSku = '<article class="bcc-product-card"><h3 class="t"><a href="/product/no-sku/">No sku</a></h3><a aria-label="View x by Metal Cloak"></a>'
+		+ '<div class="bcc-product-sku bcc-product-meta">SKU </div><div class="bcc-price-block "><div class="bcc-normal-price">$99.00</div></div></article>';
+	const routes = { ...ROUTES, '/shop/search/?q=metalcloak&page=2': () => page2().replace('</div></main>', `${noSku}\n</div></main>`) };
+	const { deps, out } = setup({ argv: ['--collect-only'], routes });
+	const result = await runSeedBcc(deps);
+	assert.strictEqual(result.exitCode, 0, result.error);
+	const payload = JSON.parse(fileNamed(out, 'bcc-collect-'));
+	assert.strictEqual(payload.collection.invalidCount, 1);
+	assert.ok(out.logs.some((l) => l.includes('invalid sample') && l.includes('no-sku')));
+});
+
+test('a run over its request budget fails with nothing written (this store has no partial run)', async () => {
+	const { deps, out } = setup({ envExtra: { BCC_MAX_REQUESTS: '1' } });
+	const result = await runSeedBcc(deps);
+	assert.strictEqual(result.exitCode, 1);
+	assert.match(result.error, /^BCC_CANARY_FAILED: .*brands failed/);
+	assert.deepStrictEqual(out.sql, []);
+});
+
+test('a search with more pages than the cap is reported as page-cap, not ok', async () => {
+	const { deps, out } = setup({ argv: ['--collect-only'], envExtra: { BCC_MAX_PAGES_PER_BRAND: '1' } });
+	await runSeedBcc(deps);
+	const payload = JSON.parse(fileNamed(out, 'bcc-collect-'));
+	assert.strictEqual(payload.brandStats[0].status, 'page-cap');
+	assert.strictEqual(payload.brandStats[0].pages, 1);
 });
 
 test('a busy lock answers with the Big Country Customs code', async () => {

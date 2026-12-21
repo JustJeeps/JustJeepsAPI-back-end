@@ -54,10 +54,10 @@ function route(url, overrides) {
 	return { status: 404, headers: new Headers({ 'content-type': 'text/plain' }), text: async () => 'Not Found' };
 }
 
-function setup({ argv = [], competitor = { id: 31, name: 'West Coast Off Roaders' }, answer = null, overrides = {} } = {}) {
+function setup({ argv = [], competitor = { id: 31, name: 'West Coast Off Roaders' }, answer = null, overrides = {}, envExtra = {} } = {}) {
 	const out = { logs: [], files: {}, sql: [], findFirst: [], created: [], startRun: [], lock: [], urls: [], sleeps: [], headers: [] };
 	const logger = { info: (m) => out.logs.push(m), warn: (m) => out.logs.push(m), error: (m) => out.logs.push(m) };
-	const config = getWcoConfig(env);
+	const config = getWcoConfig({ ...env, ...envExtra });
 	const { readBrands, filterBrands } = createBrandReader(WCO_PROFILE);
 	const brands = readBrands(vendorsPrefix);
 	const { snapshotFileName, validateSnapshot, latestSnapshotName } = createSnapshot(WCO_PROFILE);
@@ -81,7 +81,7 @@ function setup({ argv = [], competitor = { id: 31, name: 'West Coast Off Roaders
 	const sleep = async (ms) => { out.sleeps.push(ms); };
 	const collector = createPageCollector(WCO_PROFILE, { readBrand });
 	const deps = {
-		argv, env, logger, now: () => CLOCK, baseUrl: config.baseUrl, brands, filterBrands, snapshotFileName, buildReportCsv, snapshotDir: '/snap', latestSnapshotName,
+		argv, env: { ...env, ...envExtra }, logger, now: () => CLOCK, baseUrl: config.baseUrl, brands, filterBrands, snapshotFileName, buildReportCsv, snapshotDir: '/snap', latestSnapshotName,
 		validateSnapshot: (p) => validateSnapshot(p, { now: () => CLOCK, maxAgeHours: 72, maxPrice: config.maxPrice, thresholds: config.thresholds }),
 		readFile: (f) => out.files[f], writeFile: (f, body) => { out.files[f] = body; },
 		collect: ({ brands: selected, runId, sample }) => collector({ fetch, config, brands: selected, runId, logger, sample, sleep, random: () => 0, now: () => CLOCK }),
@@ -162,13 +162,65 @@ test('a priced product with no part number in its handle is invalid and reported
 	assert.ok(out.logs.some((l) => l.includes('invalid sample') && l.includes('no-mpn')));
 });
 
-test('one product that fails to read costs only its own row', async () => {
+test('one product that fails to read costs only its own row, and the run says so', async () => {
 	const handle = handleOf('-7684');
 	const boom = () => ({ status: 500, headers: new Headers({ 'content-type': 'text/plain' }), text: async () => 'boom' });
 	const { deps, out } = setup({ overrides: { [handle]: boom } });
 	const result = await runSeedWco(deps);
 	assert.strictEqual(result.exitCode, 0, result.error);
 	assert.deepStrictEqual(written(out).map((r) => r.competitor_sku).sort(), ['6500-AL', '7043']);
+	assert.ok(out.logs.some((l) => l.includes('1 product reads failed')), 'the failed read is logged, not silent');
+	assert.strictEqual(result.summary.collection.failedRequests, 1);
+});
+
+test('a failed read marks the brand short in the snapshot', async () => {
+	const handle = handleOf('-7684');
+	const boom = () => ({ status: 500, headers: new Headers({ 'content-type': 'text/plain' }), text: async () => 'boom' });
+	const { payload } = await collectOnly({ overrides: { [handle]: boom } });
+	assert.strictEqual(payload.brandStats[0].status, 'short');
+	assert.strictEqual(payload.brandStats[0].failedReads, 1);
+});
+
+test('more than 3% of the requests failing stops the run with nothing written', async () => {
+	const boom = () => ({ status: 500, headers: new Headers({ 'content-type': 'text/plain' }), text: async () => 'boom' });
+	const overrides = Object.fromEntries(['-7684', '-7043', '-6500-al', '-7602'].map((suffix) => [handleOf(suffix), boom]));
+	const { deps, out } = setup({ overrides });
+	const result = await runSeedWco(deps);
+	assert.strictEqual(result.exitCode, 1);
+	assert.match(result.error, /^WCO_CANARY_FAILED: .*requests failed/);
+	assert.deepStrictEqual(out.sql, []);
+});
+
+test('a product that left the store (404) is left out and counted as gone', async () => {
+	const handle = handleOf('-7684');
+	const gone = () => ({ status: 404, headers: new Headers({ 'content-type': 'text/plain' }), text: async () => 'Not Found' });
+	const { payload } = await collectOnly({ overrides: { [handle]: gone } });
+	assert.ok(payload.skipped.some((s) => s.reason === 'gone' && s.competitorSku === '7684'));
+	assert.strictEqual(payload.items.length, 13);
+});
+
+test('a product with several variants is left out and counted, never given one price', async () => {
+	const handle = handleOf('-7043');
+	const two = () => json({ product: { ...realProducts[handle].product, variants: [{ id: 1, sku: 'A', price: '130.00', compare_at_price: null }, { id: 2, sku: 'B', price: '150.00', compare_at_price: null }] } });
+	const { payload } = await collectOnly({ overrides: { [handle]: two } });
+	assert.ok(payload.skipped.some((s) => s.reason === 'variants' && s.competitorSku === '7043'));
+	assert.ok(!payload.items.some((i) => i.competitorSku === '7043'));
+});
+
+test('a run over its request budget fails with nothing written (this store has no partial run)', async () => {
+	const { deps, out } = setup({ envExtra: { WCO_MAX_REQUESTS: '20' } });
+	const result = await runSeedWco(deps);
+	assert.strictEqual(result.exitCode, 1);
+	assert.match(result.error, /^WCO_CANARY_FAILED: .*brands failed/);
+	assert.ok(out.urls.length <= 20, `${out.urls.length} requests`);
+	assert.deepStrictEqual(out.sql, []);
+	assert.deepStrictEqual(out.created, []);
+});
+
+test('a vendor with more pages than the cap is reported as page-cap, not ok', async () => {
+	const { payload } = await collectOnly({ envExtra: { WCO_MAX_PAGES_PER_BRAND: '2' } });
+	assert.strictEqual(payload.brandStats[0].status, 'page-cap');
+	assert.strictEqual(payload.brandStats[0].pages, 2);
 });
 
 test('the first real run creates the West Coast Off Roaders competitor only after the guards', async () => {

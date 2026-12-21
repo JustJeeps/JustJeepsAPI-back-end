@@ -11,7 +11,9 @@ const COMPETITOR = Object.freeze({ name: 'Big Country Customs', website: 'https:
 // sku, price and link on the card (24 per page; 39 for "metalcloak" on
 // 2026-12-21, so 2 pages). A run is 2 or 3 requests, 5 s apart. Floors are
 // provisional until the first real run measures them (BCC_MIN_ITEMS,
-// BCC_MIN_MATCHED in config/deploy.yml). The host needs www: the bare domain
+// BCC_MIN_MATCHED in config/deploy.yml). maxInvalidRatio is 25%: only about 16
+// listings have a single price, so 2 odd cards would already pass the shared
+// 10% and fail every night. The host needs www: the bare domain
 // answers 404 on /shop/search/.
 const DEFAULTS = Object.freeze({
 	baseUrl: 'https://www.bigcountrycustoms.com',
@@ -33,7 +35,7 @@ const DEFAULTS = Object.freeze({
 	minMatched: 3,
 	maxFailedRequestRatio: 0.1,
 	maxBrandsFailedRatio: 0.2,
-	maxInvalidRatio: 0.1,
+	maxInvalidRatio: 0.25,
 	matchDropRatio: 0.8,
 });
 

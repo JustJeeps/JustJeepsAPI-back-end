@@ -10,7 +10,7 @@ test('Big Country Customs defaults: the www host, 5 s pacing, a tiny request bud
 	assert.strictEqual(config.baseUrl, 'https://www.bigcountrycustoms.com', 'the bare domain answers 404 on /shop/search/');
 	assert.strictEqual(config.requestDelayMs, 5000);
 	assert.strictEqual(config.maxRequests, 10);
-	assert.strictEqual(config.thresholds.maxInvalidRatio, 0.1);
+	assert.strictEqual(config.thresholds.maxInvalidRatio, 0.25, 'two odd cards of about 16 must not fail the run');
 	assert.strictEqual(config.userAgent, 'JustJeepsPriceMonitor/1.0 (+ops@example.com)');
 });
 

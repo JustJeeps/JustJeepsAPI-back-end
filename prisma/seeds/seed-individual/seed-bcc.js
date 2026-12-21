@@ -11,9 +11,9 @@
 //   npm run seed-bcc -- --from-snapshot <file>         # ingest a saved snapshot, no network
 //
 // Exit codes: 0 success, 1 failed (nothing written, except BCC_WRITE_FAILED
-// and BCC_RUN_NOT_RECORDED, which say what was), 2 partial (written, the
-// crawl stopped on its budget). Nothing is ever deleted: rows not seen are
-// counted and reported.
+// and BCC_RUN_NOT_RECORDED, which say what was). A run over its request or
+// time budget fails (exit 1, nothing written): this store has no partial run.
+// Nothing is ever deleted: rows not seen are counted and reported.
 
 const path = require('path');
 

@@ -13,7 +13,9 @@ const COMPETITOR = Object.freeze({ name: 'West Coast Off Roaders', website: 'htt
 // each is read from its own /products/<handle>.json: about 112 requests, 5 s
 // apart, 10 to 12 minutes. Only 14 of the 108 carry a price (the rest are 0.00,
 // quote only). The floors are provisional until the first real run measures
-// them (WCO_MIN_ITEMS, WCO_MIN_MATCHED in config/deploy.yml).
+// them (WCO_MIN_ITEMS, WCO_MIN_MATCHED in config/deploy.yml). Only 14 of the
+// 108 products carry a price, so a failed read can drop a priced row: the
+// failed-request ratio is 3%, not the shared 10% (3 of about 112 reads).
 const DEFAULTS = Object.freeze({
 	baseUrl: 'https://westcoastoffroaders.com',
 	pageSize: 250,
@@ -32,7 +34,7 @@ const DEFAULTS = Object.freeze({
 	snapshotMaxAgeHours: 72,
 	minItems: 6,
 	minMatched: 3,
-	maxFailedRequestRatio: 0.1,
+	maxFailedRequestRatio: 0.03,
 	maxBrandsFailedRatio: 0.2,
 	maxInvalidRatio: 0.2,
 	matchDropRatio: 0.8,
