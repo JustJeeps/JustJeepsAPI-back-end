@@ -5431,6 +5431,8 @@ module.exports = [
     jj_prefix: "MTK",
     brand_name: "MetalCloak",
     vendors: "MetalCloak",
+    // Four Wheel Freedom (REQ-239): Shopify collection, bare part numbers.
+    fwf_code: "metalcloak",
     //keystone_code: "",
     //meyer_code: "",
     //quadratec_code: "",

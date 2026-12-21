@@ -1,0 +1,676 @@
+{
+ "products": [
+  {
+   "id": 7958367633452,
+   "handle": "metal-cloak-deadman-pedal-jeep-jl-jt",
+   "title": "MetalCloak Stainless Steel Dead Pedal / Footrest (9-Position Adjustable) - 2018+ Jeep JL & Gladiator JT",
+   "vendor": "Metal Cloak",
+   "product_type": "Interior Accessories & Pedals",
+   "variants": [
+    {
+     "id": 44605313024044,
+     "sku": "8900",
+     "price": "141.56",
+     "compare_at_price": "0.00",
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 7817768566828,
+   "handle": "metal-cloak-rear-sway-bar-reinforcement-repair-bracket-jt-gladiator",
+   "title": "MetalCloak Rear Sway Bar Reinforcement & Repair Bracket Kit (Pair, 1/4\" Steel) - 2020+ Jeep Gladiator JT",
+   "vendor": "Metal Cloak",
+   "product_type": "Sway Bar Brackets & Suspension Reinforcement",
+   "variants": [
+    {
+     "id": 44115789873196,
+     "sku": "6805",
+     "price": "155.00",
+     "compare_at_price": "0.00",
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 8414595579948,
+   "handle": "metal-cloak-jk-jl-jt-upper-front-tj-rear-durospring-replacement-bump-stops",
+   "title": "MetalCloak DuroSpring Replacement Bump Stops (Pair) - JK/JL/JT Front & TJ Rear",
+   "vendor": "Metal Cloak",
+   "product_type": "Suspension",
+   "variants": [
+    {
+     "id": 45806563131436,
+     "sku": "7216",
+     "price": "98.67",
+     "compare_at_price": null,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 7907706765356,
+   "handle": "metal-cloak-duroflex-control-arms-jk-jl-wrangler-upper-rear",
+   "title": "MetalCloak Duroflex Adjustable Rear Upper Control Arms (Pair) - Jeep JK/JL",
+   "vendor": "Metal Cloak",
+   "product_type": "Suspension",
+   "variants": [
+    {
+     "id": 44449825325100,
+     "sku": "7004",
+     "price": "670.67",
+     "compare_at_price": "0.00",
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 8094686871596,
+   "handle": "metal-cloak-jeep-jk-lower-control-arms",
+   "title": "MetalCloak Duroflex Adjustable Lower Control Arms (Pair) - 2007\u20132018 Jeep JK/JKU",
+   "vendor": "Metal Cloak",
+   "product_type": "Suspension",
+   "variants": [
+    {
+     "id": 45032613150764,
+     "sku": "7001",
+     "price": "713.57",
+     "compare_at_price": "0.00",
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 8094696505388,
+   "handle": "metal-cloak-jt-gladiator-durotrak-track-bar-rear",
+   "title": "MetalCloak Durotrak Heavy-Duty Adjustable Rear Track Bar (1.25\" 4130 Chromoly) - 2020+ Jeep Gladiator JT",
+   "vendor": "Metal Cloak",
+   "product_type": "Track Bars & Suspension Links",
+   "variants": [
+    {
+     "id": 45032641757228,
+     "sku": "7619",
+     "price": "427.00",
+     "compare_at_price": null,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 7817766207532,
+   "handle": "metal-cloak-sector-shaft-brace-jl-wrangler-jt-gladiator-2018-2023",
+   "title": "MetalCloak 3/8\" Steel Sector Shaft Brace (7690) - 2018\u20132023 Jeep Wrangler JL & Gladiator JT",
+   "vendor": "Metal Cloak",
+   "product_type": "Steering Braces & Linkage",
+   "variants": [
+    {
+     "id": 44115784106028,
+     "sku": "7690",
+     "price": "255.97",
+     "compare_at_price": null,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 8580311416876,
+   "handle": "metal-cloak-jk-jl-wrangler-durospring-replacement-bump-stops-full-set",
+   "title": "MetalCloak DuroSpring Replacement Bump Stops (Full 4-Piece Set) - Jeep JK / JL",
+   "vendor": "Metal Cloak",
+   "product_type": "Suspension",
+   "variants": [
+    {
+     "id": 46308865638444,
+     "sku": "7218",
+     "price": "141.00",
+     "compare_at_price": null,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 8434792792108,
+   "handle": "metal-cloak-overline-hi-clearance-dovetailed-removable-rear-flare-pair",
+   "title": "Metal Cloak Overline Hi-Clearance Dovetailed & Removable Rear Flare \"pair\"",
+   "vendor": "Metal Cloak",
+   "product_type": "Fender Flares & Body Armor",
+   "variants": [
+    {
+     "id": 45869508034604,
+     "sku": "3426",
+     "price": "793.14",
+     "compare_at_price": null,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 7907733307436,
+   "handle": "metal-cloak-rear-jk-wrangler-replacement-brake-lines-pair-24-5",
+   "title": "MetalCloak 24.5\" Extended Rear Stainless Brake Lines (Pair) - 2007\u20132018 Jeep JK / JKU (DOT Approved)",
+   "vendor": "Metal Cloak",
+   "product_type": "Brakes",
+   "variants": [
+    {
+     "id": 44449936244780,
+     "sku": "1101",
+     "price": "125.75",
+     "compare_at_price": null,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 8265659908140,
+   "handle": "metal-cloak-frame-built-bumper-jl-wrangler-jt-gladiator",
+   "title": "MetalCloak Frame-Built Front Bumper w/ 46\" Crawler Caps & Lower Skid - 2018+ Jeep JL & 2020+ JT",
+   "vendor": "Metal Cloak",
+   "product_type": "Front Bumpers & Skid Plates",
+   "variants": [
+    {
+     "id": 45497018941484,
+     "sku": "FB-JL-2200",
+     "price": "1505.00",
+     "compare_at_price": null,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 8265659318316,
+   "handle": "metal-cloak-carbon-jl-jt-rubicon-front-d44-32-spline-one-piece-conversion-kit",
+   "title": "MetalCloak Carbon Front D44 32-Spline One-Piece Axle Conversion Kit (4340 Chromoly) - Jeep JL & JT Rubicon",
+   "vendor": "Metal Cloak",
+   "product_type": "Axle Shafts & Conversion Kits",
+   "variants": [
+    {
+     "id": 45497017040940,
+     "sku": "C0011",
+     "price": "1215.00",
+     "compare_at_price": null,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 8265658826796,
+   "handle": "metal-cloak-carbon-dana30-chromoly-axle-kit",
+   "title": "MetalCloak Carbon Series 4340 Chromoly Dana 30 Front Axle Shaft Kit (27-Spline) - 2007\u20132018 Jeep JK/JKU",
+   "vendor": "Metal Cloak",
+   "product_type": "Axle Shafts & Drivetrain",
+   "variants": [
+    {
+     "id": 45497015664684,
+     "sku": "C0006",
+     "price": "827.99",
+     "compare_at_price": null,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 8263747534892,
+   "handle": "metal-cloak-arb-twin-compressor-mounting-kit-jk-wrangler",
+   "title": "MetalCloak ARB Twin On-Board Air Compressor Mounting Bracket Kit - 2007\u20132018 Jeep JK/JKU",
+   "vendor": "Metal Cloak",
+   "product_type": "Air Compressor Mounts & Brackets",
+   "variants": [
+    {
+     "id": 45492356677676,
+     "sku": "3152",
+     "price": "179.00",
+     "compare_at_price": null,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 8263736328236,
+   "handle": "metal-cloak-bronco-6g-overline-rocker-rails-4-door",
+   "title": "MetalCloak Overline Rocker Rails (Pair) for 2021+ Ford Bronco 6G 4-Door",
+   "vendor": "Metal Cloak",
+   "product_type": "armor",
+   "variants": [
+    {
+     "id": 45492335476780,
+     "sku": "B0200",
+     "price": "1565.00",
+     "compare_at_price": null,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 8263735607340,
+   "handle": "metal-cloak-bronco-6g-rear-bumper-system",
+   "title": "MetalCloak RoughStock Rear Bumper System (3/16\" Steel & 2\" DOM Tube, Sensor-Ready) - 2021+ Ford Bronco 6G",
+   "vendor": "Metal Cloak",
+   "product_type": "Rear Bumpers & Armor",
+   "variants": [
+    {
+     "id": 45492328366124,
+     "sku": "B0210",
+     "price": "2637.40",
+     "compare_at_price": null,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 8263734231084,
+   "handle": "metal-cloak-bronco-6g-front-bumper-system",
+   "title": "MetalCloak Modular Front Bumper System for 2021+ Ford Bronco 6G",
+   "vendor": "Metal Cloak",
+   "product_type": "Bumper",
+   "variants": [
+    {
+     "id": 45492323319852,
+     "sku": "B0205",
+     "price": "2557.00",
+     "compare_at_price": null,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 8263723876396,
+   "handle": "metal-cloak-bronco-6g-tie-rod-brace-kit",
+   "title": "MetalCloak 4130 Chromoly Tie Rod Brace Kit for 2021+ Ford Bronco 6G (14mm Tie Rods)",
+   "vendor": "Metal Cloak",
+   "product_type": "Steering Linkage & Tie Rods",
+   "variants": [
+    {
+     "id": 45492309819436,
+     "sku": "B0304",
+     "price": "105.00",
+     "compare_at_price": null,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 8263718862892,
+   "handle": "metal-cloak-undercloak-integrated-armor-system-bronco-6g-4-door",
+   "title": "MetalCloak UnderCloak Integrated Skid Plate Armor System for 2021+ Ford Bronco 6G 4-Door",
+   "vendor": "Metal Cloak",
+   "product_type": "Skid Plates & Underbody Armor",
+   "variants": [
+    {
+     "id": 45492303560748,
+     "sku": "B0400",
+     "price": "3075.00",
+     "compare_at_price": null,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 8263678885932,
+   "handle": "bronco-6g-2-5-brace-lift-kit-front-rear",
+   "title": "MetalCloak 2.5\" Brace Lift Kit (Front & Rear) for 2021+ Ford Bronco 6G",
+   "vendor": "Metal Cloak",
+   "product_type": "Suspension Lift Kits",
+   "variants": [
+    {
+     "id": 45492230619180,
+     "sku": "B0320",
+     "price": "400.00",
+     "compare_at_price": null,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 8263677837356,
+   "handle": "metal-cloak-bronco-6g-front-upper-durotrak\u2122-a-arm-kit",
+   "title": "MetalCloak Front Upper Durotrak\u2122 A-Arm Kit (Pair) for 2021+ Ford Bronco 6G",
+   "vendor": "Metal Cloak",
+   "product_type": "Suspension",
+   "variants": [
+    {
+     "id": 45492227014700,
+     "sku": "B0330",
+     "price": "2180.96",
+     "compare_at_price": null,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 8263671250988,
+   "handle": "metal-cloak-bronco-game-changer-suspension-lift-kit",
+   "title": "MetalCloak Game-Changer Suspension Lift Kit for 2021+ Ford Bronco 6G",
+   "vendor": "Metal Cloak",
+   "product_type": "Suspension Lift Kits",
+   "variants": [
+    {
+     "id": 45492218658860,
+     "sku": "B0312",
+     "price": "10590.00",
+     "compare_at_price": null,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 8263670267948,
+   "handle": "metal-cloak-duroflex-adjustable-rear-upper-control-arm",
+   "title": "MetalCloak Toyota FJ Cruiser & 4Runner Rear Upper Duroflex Adjustable Control Arms",
+   "vendor": "Metal Cloak",
+   "product_type": "Suspension",
+   "variants": [
+    {
+     "id": 45492215447596,
+     "sku": "7802",
+     "price": "499.00",
+     "compare_at_price": null,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 8263670005804,
+   "handle": "metal-cloak-duroflex-adjustable-control-arms-rear-lower",
+   "title": "MetalCloak Toyota FJ Cruiser & 4Runner Rear Lower Duroflex Adjustable Control Arms",
+   "vendor": "Metal Cloak",
+   "product_type": "Suspension",
+   "variants": [
+    {
+     "id": 45492214890540,
+     "sku": "7801",
+     "price": "655.00",
+     "compare_at_price": null,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 8263669022764,
+   "handle": "metal-cloak-durotrak-adjustable-track-bar",
+   "title": "MetalCloak Toyota FJ Cruiser & 4Runner Durotrak Rear Adjustable Track Bar",
+   "vendor": "Metal Cloak",
+   "product_type": "Suspension",
+   "variants": [
+    {
+     "id": 45492213252140,
+     "sku": "7800",
+     "price": "389.00",
+     "compare_at_price": null,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 8263666466860,
+   "handle": "metal-cloak-ram-2500-3-5-lock-n-load-radius-arm-suspension-lift-kit-diesel-2014-2018",
+   "title": "Metalcloak 3.5\" Lock-N-Load Radius Arm Suspension Lift Kit for 2014-2018 Ram 2500 Diesel",
+   "vendor": "Metal Cloak",
+   "product_type": "Suspension Lift Kits",
+   "variants": [
+    {
+     "id": 45492205191212,
+     "sku": "8051",
+     "price": "9041.00",
+     "compare_at_price": null,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 8263635730476,
+   "handle": "metal-cloak-ram-2500-3500-diesel-leveling-kit-2014-current",
+   "title": "Metalcloak 2.5\" Diesel Leveling Kit with Control Arm Correction Brackets for 2014+ Ram 2500/3500",
+   "vendor": "Metal Cloak",
+   "product_type": "Suspension",
+   "variants": [
+    {
+     "id": 45492104364076,
+     "sku": "8071",
+     "price": "1497.00",
+     "compare_at_price": null,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 8094694277164,
+   "handle": "metal-cloak-jt-gladiator-rear-lower-control-arm-skid-plates",
+   "title": "MetalCloak Rear Lower Control Arm Skid Plates (Pair, 3/16\" Steel, Gold Zinc) - 2020+ Jeep Gladiator JT",
+   "vendor": "Metal Cloak",
+   "product_type": "Skid Plates & Underbody Armor",
+   "variants": [
+    {
+     "id": 45032631730220,
+     "sku": "6421",
+     "price": "236.60",
+     "compare_at_price": null,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 7985055825964,
+   "handle": "metal-cloak-rocklander-lo-profile-rtt-cross-beam-kit",
+   "title": "Metal Cloak Rocklander Lo Profile RTT Cross Beam Kit",
+   "vendor": "Metal Cloak",
+   "product_type": "Rack",
+   "variants": [
+    {
+     "id": 44716872007724,
+     "sku": "R75500",
+     "price": "561.56",
+     "compare_at_price": null,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 7984288989228,
+   "handle": "metal-cloak-undercloak-integrated-armor-system-jl-wrangler-392",
+   "title": "MetalCloak UnderCloak Integrated Skid Plate Armor System (Stamped Steel Oil Pan, w/ Resonator Skid) - Jeep JL 392",
+   "vendor": "Metal Cloak",
+   "product_type": "Skid Plates & Underbody Armor",
+   "variants": [
+    {
+     "id": 44713656254508,
+     "sku": "6387",
+     "price": "2815.00",
+     "compare_at_price": "3513.63",
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 7958432317484,
+   "handle": "metal-cloak-adjustable-front-track-bar-jeep-jl-jt",
+   "title": "MetalCloak Durotrak Heavy-Duty Adjustable Front Track Bar (1.25\" 4130 Chromoly) - Jeep JL & JT",
+   "vendor": "Metal Cloak",
+   "product_type": "Track Bars & Steering Components",
+   "variants": [
+    {
+     "id": 44605456744492,
+     "sku": "7616",
+     "price": "441.87",
+     "compare_at_price": null,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 7958397124652,
+   "handle": "metal-cloak-control-arms-jl-jt-lower-front",
+   "title": "MetalCloak Duroflex Adjustable Front Lower Control Arms (Pair, 1/4\" Wall DOM) - 2018+ Jeep JL & JT",
+   "vendor": "Metal Cloak",
+   "product_type": "Control Arms & Suspension Links",
+   "variants": [
+    {
+     "id": 44605385506860,
+     "sku": "7601",
+     "price": "658.00",
+     "compare_at_price": null,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 7898756546604,
+   "handle": "metal-cloak-overland-rocker-flip-step-kit-pair-jk-4-door",
+   "title": "MetalCloak Overland Rocker & Flip Step Kit (Pair, Bolt-On) - 2007\u20132018 Jeep Wrangler JKU 4-Door",
+   "vendor": "Metal Cloak",
+   "product_type": "Rock Sliders",
+   "variants": [
+    {
+     "id": 44399865200684,
+     "sku": "3351",
+     "price": "2056.15",
+     "compare_at_price": null,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 7898759331884,
+   "handle": "metal-cloak-jl-4-door-overland-rocker-flip-step-kit",
+   "title": "MetalCloak Overland Rocker & Flip Step Kit (Driver & Passenger) - 2018+ Jeep Wrangler JLU 4-Door",
+   "vendor": "Metal Cloak",
+   "product_type": "Rock Sliders",
+   "variants": [
+    {
+     "id": 44399873589292,
+     "sku": "6351",
+     "price": "2295.00",
+     "compare_at_price": null,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 7881880600620,
+   "handle": "metal-cloak-jeep-jt-gladiator-4-5-4-link-bolt-on-long-arm-suspension-lift-kit",
+   "title": "MetalCloak 4.5\" Game-Changer 4-Link Bolt-On Long Arm Suspension Lift Kit - 2020+ Jeep Gladiator JT",
+   "vendor": "Metal Cloak",
+   "product_type": "Suspension Lift Kits",
+   "variants": [
+    {
+     "id": 44339889012780,
+     "sku": "A3645",
+     "price": "10427.25",
+     "compare_at_price": null,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 7881880240172,
+   "handle": "metal-cloak-jeep-jt-gladiator-3-5-game-changer-suspension-lift-kit",
+   "title": "MetalCloak 3.5\" Game-Changer Mid-Arm Suspension Lift Kit (True Dual Rate Coils) - 2020+ Jeep Gladiator JT",
+   "vendor": "Metal Cloak",
+   "product_type": "Suspension Lift Kits",
+   "variants": [
+    {
+     "id": 44339888488492,
+     "sku": "A3235",
+     "price": "5074.56",
+     "compare_at_price": null,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 7881874505772,
+   "handle": "metal-cloak-jeep-jl-wrangler-3-5-game-changer-suspension-lift-kit",
+   "title": "MetalCloak 3.5\" Game-Changer Mid-Arm Suspension Lift Kit (True Dual Rate Coils) - 2018+ Jeep Wrangler JL",
+   "vendor": "Metal Cloak",
+   "product_type": "Suspension Lift Kits",
+   "variants": [
+    {
+     "id": 44339864895532,
+     "sku": "A2235",
+     "price": "6266.19",
+     "compare_at_price": null,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 7881875488812,
+   "handle": "metal-cloak-jeep-jl-wrangler-4-5-4-link-bolt-on-long-arm-suspension-lift-kit-4-door",
+   "title": "MetalCloak 4.5\" 4-Link Bolt-On Long Arm Suspension Lift Kit (True Dual Rate Coils) - 2018+ Jeep JLU 4-Door",
+   "vendor": "Metal Cloak",
+   "product_type": "Suspension Lift Kits",
+   "variants": [
+    {
+     "id": 44339871744044,
+     "sku": "A4445",
+     "price": "0.00",
+     "compare_at_price": null,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 7567086649388,
+   "handle": "metalcloak-hd-steering-system-jl-wrangler-jt-gladiator-non-rubicon-rocksport-red-edition-7668",
+   "title": "MetalCloak HD Steering System (Non-Rubicon, RockSport Red Edition, #7668) - 2018+ Jeep JL & 2020+ JT",
+   "vendor": "Metal Cloak",
+   "product_type": "Tie Rods, Drag Links & Steering Kits",
+   "variants": [
+    {
+     "id": 43370052583468,
+     "sku": "7668",
+     "price": "1241.00",
+     "compare_at_price": null,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 7566802845740,
+   "handle": "metalcloak-hd-steering-system-jk-wrangler-rocksport-red-edition-7134",
+   "title": "MetalCloak HD Steering System w/ RockSport RED Stabilizer & Billet Clamp (7134) - 2007\u20132018 Jeep JK / JKU",
+   "vendor": "Metal Cloak",
+   "product_type": "Steering Linkage & Tie Rods",
+   "variants": [
+    {
+     "id": 43368803237932,
+     "sku": "7134",
+     "price": "1439.13",
+     "compare_at_price": null,
+     "available": false
+    }
+   ]
+  },
+  {
+   "id": 7566824734764,
+   "handle": "metal-cloak-jk-wrangler-jeep-front-durotrak-heavy-duty-adjustable-track-bar",
+   "title": "MetalCloak Front Durotrak Heavy-Duty Adjustable Track Bar (1.25\" Solid Chromoly) - 2007\u20132018 Jeep JK / JKU",
+   "vendor": "Metal Cloak",
+   "product_type": "Track Bars & Steering Linkage",
+   "variants": [
+    {
+     "id": 43368891547692,
+     "sku": "7016",
+     "price": "456.00",
+     "compare_at_price": "0.00",
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 7567079505964,
+   "handle": "metal-cloak-hd-steering-system-jl-wrangler-jt-gladiator",
+   "title": "MetalCloak HD Steering System (Rubicon, Mojave, 392, 4xe & Max-Tow, #7667) - 2018+ Jeep JL & 2020+ JT",
+   "vendor": "Metal Cloak",
+   "product_type": "Tie Rods, Drag Links & Steering Kits",
+   "variants": [
+    {
+     "id": 43369998811180,
+     "sku": "7667",
+     "price": "1384.24",
+     "compare_at_price": null,
+     "available": true
+    }
+   ]
+  }
+ ]
+}
