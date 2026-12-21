@@ -5435,6 +5435,8 @@ module.exports = [
     fwf_code: "metalcloak",
     // Big Country Customs (REQ-239): the term of its own search page.
     bcc_code: "metalcloak",
+    // West Coast Off Roaders (REQ-239): the vendor term of its own vendor page.
+    wco_code: "metalcloak",
     //keystone_code: "",
     //meyer_code: "",
     //quadratec_code: "",

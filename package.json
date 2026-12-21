@@ -79,6 +79,7 @@
     "seed-tps": "node prisma/seeds/seed-individual/seed-tps.js",
     "seed-fwf": "node prisma/seeds/seed-individual/seed-fwf.js",
     "seed-bcc": "node prisma/seeds/seed-individual/seed-bcc.js",
+    "seed-wco": "node prisma/seeds/seed-individual/seed-wco.js",
     "seed-all": "node prisma/seeds/seed-individual/seed-all.js",
     "seed-orders-all": "node prisma/seeds/seed-individual/seed-orders-all.js",
     "seed-keystone-ftp": "node prisma/seeds/seed-individual/seed-keystone-ftp.js",
